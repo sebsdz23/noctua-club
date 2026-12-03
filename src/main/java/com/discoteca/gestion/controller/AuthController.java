@@ -47,7 +47,12 @@ public class AuthController {
     //  Inicio de sesion
     // ------------------------------------------------------------------
 
-    @GetMapping({"/", "/login"})
+    @GetMapping("/")
+    public String portada() {
+        return "landing";
+    }
+
+    @GetMapping("/login")
     public String login(@RequestParam(required = false) String motivo, Model model, HttpSession session) {
         if (session.getAttribute(AuthInterceptor.ATRIBUTO_USUARIO) != null) {
             return "redirect:/panel";

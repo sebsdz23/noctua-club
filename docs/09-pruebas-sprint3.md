@@ -79,6 +79,8 @@ real por HTTP con sesion y token CSRF.
 | 49 | Abrir el turno 4 y consultar la lista con turno activo | boton "Cerrar turno" y mensaje del modal correctos |
 | 50 | Taquilla y seguridad consultan turnos | solo ven el turno activo, sin historial ni totales de turnos pasados |
 | 51 | Bartender vende en un turno abierto por el administrador | `VTA-00003` visible en su historial y en el detalle |
+| 52 | GET `/` sin sesion | 200, portada publica de la aplicacion |
+| 53 | GET `/login` y autenticacion | formulario de ingreso y redireccion a `/panel` |
 
 ## Verificacion en base de datos
 

@@ -18,6 +18,10 @@ Capturas reales de la aplicacion con datos de verificacion. La base de datos de
 prueba no se incluye en el repositorio y los nombres y documentos de clientes
 fueron anonimizados para las capturas.
 
+### Portada publica
+
+![Portada de la aplicacion](docs/capturas/14-landing.png)
+
 ### Acceso
 
 ![Pantalla de ingreso](docs/capturas/01-login.png)
@@ -124,12 +128,13 @@ O directo con el jar:
 java -jar target\discoteca-1.0.0.jar
 ```
 
-Abrir <http://localhost:8090>.
+Abrir <http://localhost:8090> para ver la portada publica. El ingreso del
+personal esta en <http://localhost:8090/login>.
 
 ## 4. Primer uso
 
-1. Como la base no tiene usuarios, `/` muestra el enlace
-   **Registrar al propietario del club**.
+1. Abre `/` y pulsa **Ingresar**; si la base no tiene usuarios, `/login` muestra
+   el enlace **Registrar al propietario del club**.
 2. Crea la cuenta del propietario (esa ruta se deshabilita en cuanto existe un usuario).
 3. Entra con esa cuenta y crea el resto del personal en **Usuarios**.
 4. Crea los eventos en **Eventos**.
@@ -222,7 +227,7 @@ discoteca/
 ├── mvnw, mvnw.cmd, .mvn/
 ├── iniciar-bd.cmd
 ├── docs/
-│   ├── capturas/ (13 pantallas del sistema)
+│   ├── capturas/ (14 pantallas del sistema)
 │   ├── 01-requisitos.md
 │   ├── 02-permisos.md
 │   ├── 03-modelo-er.md
@@ -246,10 +251,10 @@ discoteca/
     │   └── util/         ClaveUtil, CodigoUtil, DineroUtil
     ├── main/resources/
     │   ├── application.properties(.example), banner.txt
-    │   ├── static/       css, js, img, vendor (Bootstrap + iconos)
-    │   └── templates/    index, auth, dashboard, usuarios, eventos, clientes, reservas,
-    │                     taquilla, ingresos, productos, inventario, ventas, turnos,
-    │                     incidencias, reportes, error, fragments
+    │   ├── static/       css, js, img (logo + landing), vendor (Bootstrap + iconos)
+    │   └── templates/    landing, index, auth, dashboard, usuarios, eventos, clientes,
+    │                     reservas, taquilla, ingresos, productos, inventario, ventas,
+    │                     turnos, incidencias, reportes, error, fragments
     └── test/java/com/discoteca/gestion/  ClaveUtilTest, CatalogoRolesTest, CodigoUtilTest,
                                           CabecerasSeguridadFilterTest, ProductoTest,
                                           TurnoTest, VentaTest

@@ -137,8 +137,10 @@ src/main/resources/
 │   ├── css/estilo.css
 │   ├── js/app.js
 │   ├── img/logo.svg
+│   ├── img/landing/ (capturas para la portada)
 │   └── vendor/ (Bootstrap 5.3.8 + Bootstrap Icons 1.13.1)
 └── templates/
+    ├── landing.html                (portada publica)
     ├── index.html                  (ingreso)
     ├── auth/registro-inicial.html
     ├── dashboard/panel.html

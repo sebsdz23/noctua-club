@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/comunes :: head('Bienvenida')}"></head>
+<body class="landing-cuerpo">
+
+<header class="landing-barra">
+    <a class="marca" th:href="@{/}">
+        <img th:src="@{/img/logo.svg}" alt="Noctua Club">
+        <span>
+            Noctua
+            <small>Club &amp; Lounge</small>
+        </span>
+    </a>
+
+    <nav class="landing-nav" aria-label="Secciones de la portada">
+        <a href="#modulos">Modulos</a>
+        <a href="#capturas">Capturas</a>
+        <a href="#tecnologia">Tecnologia</a>
+    </nav>
+
+    <div class="landing-acciones">
+        <a class="btn btn-contorno btn-sm" th:if="${session.usuarioSesion != null}" th:href="@{/panel}">
+            <i class="bi bi-grid-1x2"></i> Ir al panel
+        </a>
+        <a class="btn btn-neon btn-sm" th:if="${session.usuarioSesion == null}" th:href="@{/login}">
+            <i class="bi bi-box-arrow-in-right"></i> Ingresar
+        </a>
+    </div>
+</header>
+
+<main class="landing">
+
+    <section class="landing-hero">
+        <div>
+            <span class="antetitulo">Sistema de gestion &middot; Sprints 1-3</span>
+            <h1>La cabina de control de tu <span class="texto-neon">discoteca</span>.</h1>
+            <p class="lead">
+                Eventos, aforo, reservas, taquilla, ingresos, inventario, ventas,
+                turnos, incidencias y reportes. Un solo sistema para toda la noche.
+            </p>
+            <div class="landing-cta">
+                <a class="btn btn-neon" th:if="${session.usuarioSesion == null}" th:href="@{/login}">
+                    <i class="bi bi-box-arrow-in-right"></i> Ingresar al sistema
+                </a>
+                <a class="btn btn-neon" th:if="${session.usuarioSesion != null}" th:href="@{/panel}">
+                    <i class="bi bi-grid-1x2"></i> Ir al panel
+                </a>
+                <a class="btn btn-contorno" href="#modulos">
+                    <i class="bi bi-grid"></i> Conocer los modulos
+                </a>
+            </div>
+            <ul class="landing-datos">
+                <li><strong>5</strong>roles</li>
+                <li><strong>12</strong>modulos</li>
+                <li><strong>15</strong>pruebas</li>
+            </ul>
+        </div>
+
+        <div class="landing-hero-media">
+            <div class="landing-navegador">
+                <div class="landing-navegador-barra">
+                    <span></span><span></span><span></span>
+                    <em>Panel del propietario</em>
+                </div>
+                <img th:src="@{/img/landing/panel.png}" alt="Panel de control de Noctua Club">
+            </div>
+            <span class="landing-sello">
+                <i class="bi bi-shield-check"></i> Roles validados en el servidor
+            </span>
+        </div>
+    </section>
+
+    <section class="landing-banda" aria-label="Cifras del proyecto">
+        <div><strong>3</strong><span>Sprints entregados</span></div>
+        <div><strong>5</strong><span>Roles del club</span></div>
+        <div><strong>12</strong><span>Modulos operativos</span></div>
+        <div><strong>15</strong><span>Pruebas automatizadas</span></div>
+    </section>
+
+    <section id="modulos" class="landing-seccion">
+        <div class="landing-titulo">
+            <span class="antetitulo">Alcance</span>
+            <h2>Todo el flujo de una noche</h2>
+            <p>
+                Desde la programacion del evento hasta el cierre de caja, con reglas
+                de negocio aplicadas en el servidor y trazabilidad de cada operacion.
+            </p>
+        </div>
+
+        <div class="landing-grid">
+            <article class="landing-tarjeta">
+                <span class="landing-icono"><i class="bi bi-calendar2-week"></i></span>
+                <h3>Operacion y aforo</h3>
+                <p>Eventos, reservas y taquilla con control de cupos, validacion de
+                    duplicados y bloqueo pesimista para no sobrevender.</p>
+            </article>
+            <article class="landing-tarjeta">
+                <span class="landing-icono"><i class="bi bi-door-open"></i></span>
+                <h3>Puerta y trazabilidad</h3>
+                <p>Verificacion por codigo <strong>RES-</strong> o <strong>ENT-</strong>,
+                    doble ingreso bloqueado e historial de cada acceso.</p>
+            </article>
+            <article class="landing-tarjeta">
+                <span class="landing-icono"><i class="bi bi-cash-coin"></i></span>
+                <h3>Caja por turno</h3>
+                <p>Apertura con responsable, un solo turno activo y cierre con
+                    recaudado de entradas, productos e incidencias.</p>
+            </article>
+            <article class="landing-tarjeta">
+                <span class="landing-icono"><i class="bi bi-box-seam"></i></span>
+                <h3>Inventario y ventas</h3>
+                <p>Entradas, salidas y ajustes con motivo; venta con varias lineas
+                    que descuenta stock en la misma transaccion.</p>
+            </article>
+            <article class="landing-tarjeta">
+                <span class="landing-icono"><i class="bi bi-people"></i></span>
+                <h3>Cinco roles reales</h3>
+                <p>Propietario, administrador de turno, taquilla, bartender y
+                    seguridad, con permisos aplicados en el controlador.</p>
+            </article>
+            <article class="landing-tarjeta">
+                <span class="landing-icono"><i class="bi bi-bar-chart"></i></span>
+                <h3>Reportes con datos reales</h3>
+                <p>Cierre de caja, productos mas vendidos, aforo por evento,
+                    incidencias y consolidado general.</p>
+            </article>
+        </div>
+    </section>
+
+    <section id="capturas" class="landing-seccion">
+        <div class="landing-titulo">
+            <span class="antetitulo">Interfaz</span>
+            <h2>Disenado para operar de noche</h2>
+            <p>Tema oscuro, acentos neon y pantallas pensadas para taquilla, barra y puerta.</p>
+        </div>
+
+        <div class="landing-capturas">
+            <figure>
+                <img th:src="@{/img/landing/taquilla.png}" alt="Pantalla de taquilla" loading="lazy">
+                <figcaption>Taquilla <span>Venta, cortesia y anulacion</span></figcaption>
+            </figure>
+            <figure>
+                <img th:src="@{/img/landing/inventario.png}" alt="Pantalla de inventario" loading="lazy">
+                <figcaption>Inventario <span>Movimientos y existencias</span></figcaption>
+            </figure>
+            <figure>
+                <img th:src="@{/img/landing/reportes.png}" alt="Pantalla de reportes" loading="lazy">
+                <figcaption>Reportes <span>Cierre de caja por turno</span></figcaption>
+            </figure>
+        </div>
+    </section>
+
+    <section id="tecnologia" class="landing-seccion landing-tecnologia">
+        <div>
+            <span class="antetitulo">Tecnologia</span>
+            <h2 class="mt-2">Monolito Spring, sin atajos</h2>
+            <p class="texto-gris">
+                Controladores que hablan con repositorios y un DAO transaccional para
+                las operaciones que tocan varias tablas. Sin capa service, sin API
+                REST y sin datos precargados.
+            </p>
+            <div class="landing-chips">
+                <span class="landing-chip">Java 21</span>
+                <span class="landing-chip">Spring Boot 3.5.6</span>
+                <span class="landing-chip">Spring MVC</span>
+                <span class="landing-chip">Thymeleaf</span>
+                <span class="landing-chip">JPA / Hibernate</span>
+                <span class="landing-chip">MySQL 8</span>
+                <span class="landing-chip">Bootstrap 5</span>
+                <span class="landing-chip">Maven</span>
+            </div>
+        </div>
+
+        <ol class="landing-flujo">
+            <li>
+                <span class="num">1</span>
+                <div><strong>Navegador</strong><small>Thymeleaf, Bootstrap e iconos servidos localmente.</small></div>
+            </li>
+            <li>
+                <span class="num">2</span>
+                <div><strong>Sesion, CSRF y roles</strong><small>Interceptor propio y PBKDF2; cada POST exige token.</small></div>
+            </li>
+            <li>
+                <span class="num">3</span>
+                <div><strong>Controlador y DAO</strong><small>Reglas de negocio y transacciones con bloqueo pesimista.</small></div>
+            </li>
+            <li>
+                <span class="num">4</span>
+                <div><strong>MySQL 8</strong><small>13 tablas, indices unicos y datos creados desde la interfaz.</small></div>
+            </li>
+        </ol>
+    </section>
+
+    <section class="landing-cierre">
+        <h2>Listo para abrir el turno?</h2>
+        <p>Ingresa con tu cuenta del personal y empieza a operar la noche.</p>
+        <a class="btn btn-neon" th:if="${session.usuarioSesion == null}" th:href="@{/login}">
+            <i class="bi bi-box-arrow-in-right"></i> Ingresar al sistema
+        </a>
+        <a class="btn btn-neon" th:if="${session.usuarioSesion != null}" th:href="@{/panel}">
+            <i class="bi bi-grid-1x2"></i> Volver al panel
+        </a>
+    </section>
+</main>
+
+<footer class="landing-pie">
+    <span>Noctua Club &middot; Sistema de gestion &middot; 2026</span>
+    <span>
+        <a th:if="${session.usuarioSesion == null}" th:href="@{/login}">Ingresar</a>
+        <a th:if="${session.usuarioSesion != null}" th:href="@{/panel}">Panel</a> &middot;
+        <a href="https://github.com/sebsdz23/noctua-club" target="_blank" rel="noopener">Repositorio</a>
+    </span>
+</footer>
+
+<th:block th:replace="~{fragments/comunes :: scripts}"></th:block>
+</body>
+</html>
