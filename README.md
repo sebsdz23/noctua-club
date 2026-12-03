@@ -12,6 +12,27 @@ reportes de una discoteca.
 | Persistencia | Controlador -> repositorio / DAO -> Hibernate (sin capa service) |
 | Estado | Sprints 1, 2 y 3 entregados y verificados |
 
+## Capturas del sistema
+
+Capturas reales de la aplicacion con datos de verificacion. La base de datos de
+prueba no se incluye en el repositorio y los nombres y documentos de clientes
+fueron anonimizados para las capturas.
+
+### Acceso
+
+![Pantalla de ingreso](docs/capturas/01-login.png)
+
+### Modulos del sistema
+
+| Captura | Captura |
+|---|---|
+| ![Panel del propietario](docs/capturas/02-panel.png) | ![Eventos](docs/capturas/03-eventos.png) |
+| ![Reservas](docs/capturas/04-reservas.png) | ![Taquilla](docs/capturas/05-taquilla.png) |
+| ![Ingresos](docs/capturas/06-ingresos.png) | ![Productos](docs/capturas/07-productos.png) |
+| ![Inventario](docs/capturas/08-inventario.png) | ![Ventas](docs/capturas/09-ventas.png) |
+| ![Nueva venta](docs/capturas/10-venta-nueva.png) | ![Turnos](docs/capturas/11-turnos.png) |
+| ![Incidencias](docs/capturas/12-incidencias.png) | ![Reportes](docs/capturas/13-reportes.png) |
+
 ## Requisitos
 
 - JDK 21 o superior (probado con JDK 25 compilando `--release 21`).
@@ -201,6 +222,7 @@ discoteca/
 ├── mvnw, mvnw.cmd, .mvn/
 ├── iniciar-bd.cmd
 ├── docs/
+│   ├── capturas/ (13 pantallas del sistema)
 │   ├── 01-requisitos.md
 │   ├── 02-permisos.md
 │   ├── 03-modelo-er.md

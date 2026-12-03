@@ -97,7 +97,7 @@ Resultado observado al cerrar la verificacion:
 
 | Tabla | Contenido |
 |---|---|
-| `turno` | 6 turnos cerrados; #1 recaudo 178000, #2 recaudo 106000 (6000 productos + 100000 entradas), #6 recaudo 6500; #3, #4 y #5 en cero |
+| `turno` | 7 turnos cerrados; #1 recaudo 178000, #2 recaudo 106000 (6000 productos + 100000 entradas), #6 recaudo 6500; #3, #4, #5 y #7 en cero |
 | `producto` | Cerveza Noctua stock 8 (minimo 4); Ron Viejo stock 2 (minimo 2, en alerta) |
 | `venta` | 3 ventas: 178000 del propietario, 6000 y 6500 del bartender |
 | `detalle_venta` | 4 lineas con precio y subtotal historicos |
