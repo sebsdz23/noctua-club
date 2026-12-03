@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/comunes :: head('Cliente')}"></head>
+<body>
+
+<header th:replace="~{fragments/comunes :: barra('clientes')}"></header>
+
+<main class="contenido" style="max-width: 860px;">
+
+    <div class="encabezado">
+        <div>
+            <span class="antetitulo">Clientes</span>
+            <h1 th:text="${edicion} ? 'Editar cliente' : 'Nuevo cliente'">Nuevo cliente</h1>
+            <p>El documento identifica al cliente en reservas, entradas e ingresos.</p>
+        </div>
+        <div class="acciones">
+            <a class="btn btn-contorno" th:href="@{/clientes}">
+                <i class="bi bi-arrow-left"></i> Volver
+            </a>
+        </div>
+    </div>
+
+    <div class="panel-vidrio">
+        <form th:action="${edicion} ? @{/clientes/{id}/editar(id=${formulario.id})} : @{/clientes/nuevo}"
+              th:object="${formulario}" method="post" novalidate>
+            <input type="hidden" name="_csrf" th:value="${session.tokenCsrf}">
+
+            <div class="alerta-formulario" th:if="${#fields.hasGlobalErrors()}">
+                <div th:each="err : ${#fields.globalErrors()}" th:text="${err}">Error</div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="nombre">Nombre</label>
+                    <input class="form-control" type="text" id="nombre" th:field="*{nombre}"
+                           th:errorclass="is-invalid" maxlength="80" placeholder="Ej. Laura">
+                    <span class="texto-error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="apellido">Apellido</label>
+                    <input class="form-control" type="text" id="apellido" th:field="*{apellido}"
+                           th:errorclass="is-invalid" maxlength="80" placeholder="Ej. Restrepo">
+                    <span class="texto-error" th:if="${#fields.hasErrors('apellido')}" th:errors="*{apellido}"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="documento">Documento</label>
+                    <input class="form-control" type="text" id="documento" th:field="*{documento}"
+                           th:errorclass="is-invalid" maxlength="20" placeholder="1020304050">
+                    <span class="texto-error" th:if="${#fields.hasErrors('documento')}" th:errors="*{documento}"></span>
+                    <span class="texto-gris" style="font-size: .75rem;">Entre 5 y 20 caracteres alfanumericos.</span>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="telefono">Telefono</label>
+                    <input class="form-control" type="text" id="telefono" th:field="*{telefono}"
+                           th:errorclass="is-invalid" maxlength="20" placeholder="300 123 4567">
+                    <span class="texto-error" th:if="${#fields.hasErrors('telefono')}" th:errors="*{telefono}"></span>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label" for="correo">Correo (opcional)</label>
+                    <input class="form-control" type="email" id="correo" th:field="*{correo}"
+                           th:errorclass="is-invalid" maxlength="120" placeholder="cliente@correo.com">
+                    <span class="texto-error" th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}"></span>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-neon">
+                    <i class="bi bi-check2"></i>
+                    <span th:text="${edicion} ? 'Guardar cambios' : 'Registrar cliente'">Guardar</span>
+                </button>
+                <a class="btn btn-contorno" th:href="@{/clientes}">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/comunes :: pie}"></footer>
+<th:block th:replace="~{fragments/comunes :: scripts}"></th:block>
+
+</body>
+</html>

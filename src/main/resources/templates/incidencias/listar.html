@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/comunes :: head('Incidencias')}"></head>
+<body>
+
+<header th:replace="~{fragments/comunes :: barra('incidencias')}"></header>
+
+<main class="contenido">
+
+    <div th:replace="~{fragments/comunes :: mensajes}"></div>
+
+    <div class="encabezado">
+        <div>
+            <span class="antetitulo">Operacion</span>
+            <h1>Incidencias</h1>
+            <p>Novedades del turno: seguridad las reporta y el administrador las revisa.</p>
+        </div>
+        <div class="acciones">
+            <a class="btn btn-neon" th:if="${turnoAbierto != null}" th:href="@{/incidencias/nueva}">
+                <i class="bi bi-plus-lg"></i> Nueva incidencia
+            </a>
+        </div>
+    </div>
+
+    <div class="aviso info" th:if="${turnoAbierto == null}">
+        <i class="bi bi-exclamation-circle"></i>
+        <span>No hay turno abierto: no se pueden registrar incidencias hasta que se abra uno.</span>
+    </div>
+
+    <div class="aviso info" th:if="${!todas}">
+        <i class="bi bi-person-check"></i>
+        <span>Solo ves las incidencias que tu registraste.</span>
+    </div>
+
+    <section class="franja-kpi">
+        <div class="kpi">
+            <span class="etiqueta">Abiertas</span>
+            <span class="valor texto-neon" th:text="${abiertas}">0</span>
+        </div>
+        <div class="kpi">
+            <span class="etiqueta">Listadas</span>
+            <span class="valor" th:text="${#lists.size(incidencias)}">0</span>
+        </div>
+        <div class="kpi">
+            <span class="etiqueta">Turno</span>
+            <span class="valor" th:text="${turnoAbierto != null} ? 'Abierto' : 'Cerrado'">Estado</span>
+        </div>
+    </section>
+
+    <form class="d-flex flex-wrap gap-2 mb-3 align-items-end" method="get" th:action="@{/incidencias}">
+        <div>
+            <label class="form-label" for="estado">Estado</label>
+            <select class="form-select" id="estado" name="estado" style="min-width: 180px;"
+                    onchange="this.form.submit()">
+                <option value="">Todos</option>
+                <option th:each="e : ${estados}" th:value="${e}"
+                        th:selected="${estadoSeleccionado != null and estadoSeleccionado == e}"
+                        th:text="${e.etiqueta}">Estado</option>
+            </select>
+        </div>
+        <div>
+            <label class="form-label" for="gravedad">Gravedad</label>
+            <select class="form-select" id="gravedad" name="gravedad" style="min-width: 180px;"
+                    onchange="this.form.submit()">
+                <option value="">Todas</option>
+                <option th:each="g : ${gravedades}" th:value="${g}"
+                        th:selected="${gravedadSeleccionada != null and gravedadSeleccionada == g}"
+                        th:text="${g.etiqueta}">Gravedad</option>
+            </select>
+        </div>
+        <a class="btn btn-contorno" th:href="@{/incidencias}"
+           th:if="${estadoSeleccionado != null or gravedadSeleccionada != null}">Ver todas</a>
+    </form>
+
+    <div class="tabla-envoltura" th:if="${!#lists.isEmpty(incidencias)}">
+        <table class="tabla-neon">
+            <thead>
+            <tr>
+                <th>Fecha</th>
+                <th>Gravedad</th>
+                <th>Descripcion</th>
+                <th>Evento</th>
+                <th>Turno</th>
+                <th>Reportada por</th>
+                <th>Estado</th>
+                <th class="text-end"></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="i : ${incidencias}">
+                <td th:text="${#temporals.format(i.fechaHora, 'dd/MM HH:mm')}">fecha</td>
+                <td>
+                    <span class="insignia"
+                          th:classappend="${i.gravedad.name() == 'GRAVE'} ? 'activa'
+                                          : (${i.gravedad.name() == 'MEDIA'} ? 'neutra' : 'exito')"
+                          th:text="${i.gravedad.etiqueta}">Gravedad</span>
+                </td>
+                <td style="max-width: 360px;" th:text="${i.descripcion}">Descripcion</td>
+                <td th:text="${i.evento != null ? i.evento.nombre : '-'}">Evento</td>
+                <td th:text="${i.turno != null ? '#' + i.turno.id : '-'}">Turno</td>
+                <td th:text="${i.usuario != null ? i.usuario.nombre : '-'}">Usuario</td>
+                <td>
+                    <span class="insignia" th:classappend="${i.estado.name() == 'ABIERTA'} ? 'activa' : 'exito'"
+                          th:text="${i.estado.etiqueta}">Estado</span>
+                    <div class="texto-gris" style="font-size: .7rem;"
+                         th:if="${i.revisadaPor != null}"
+                         th:text="'Revisada por ' + ${i.revisadaPor.nombre}">Revisada</div>
+                </td>
+                <td>
+                    <div class="d-flex justify-content-end">
+                        <form th:if="${todas and i.estado.name() == 'ABIERTA'}"
+                              th:action="@{/incidencias/{id}/revisar(id=${i.id})}" method="post" class="m-0">
+                            <input type="hidden" name="_csrf" th:value="${session.tokenCsrf}">
+                            <button type="submit" class="btn btn-neon-contorno btn-sm" title="Marcar como revisada">
+                                <i class="bi bi-check2-circle"></i> Revisar
+                            </button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="vacio" th:if="${#lists.isEmpty(incidencias)}">
+        <i class="bi bi-shield-check"></i>
+        No hay incidencias para este filtro.
+    </div>
+</main>
+
+<footer th:replace="~{fragments/comunes :: pie}"></footer>
+<th:block th:replace="~{fragments/comunes :: scripts}"></th:block>
+
+</body>
+</html>

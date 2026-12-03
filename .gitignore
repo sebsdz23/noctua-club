@@ -1,0 +1,13 @@
+target/
+data/
+*.log
+logs/
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+.metadata/
+# Credenciales locales: el repositorio solo conserva application.properties.example
+src/main/resources/application.properties

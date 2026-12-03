@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/comunes :: head('Productos')}"></head>
+<body>
+
+<header th:replace="~{fragments/comunes :: barra('productos')}"></header>
+
+<main class="contenido">
+
+    <div th:replace="~{fragments/comunes :: mensajes}"></div>
+
+    <div class="encabezado">
+        <div>
+            <span class="antetitulo">Inventario</span>
+            <h1>Productos</h1>
+            <p>Catalogo de bebidas y snacks. Las existencias se mueven desde Inventario.</p>
+        </div>
+        <div class="acciones">
+            <a class="btn btn-contorno" th:if="${puedeInventario}" th:href="@{/inventario}">
+                <i class="bi bi-box-seam"></i> Inventario
+            </a>
+            <a class="btn btn-neon" th:if="${gestiona}" th:href="@{/productos/nuevo}">
+                <i class="bi bi-plus-lg"></i> Nuevo producto
+            </a>
+        </div>
+    </div>
+
+    <section class="franja-kpi">
+        <div class="kpi">
+            <span class="etiqueta">Productos listados</span>
+            <span class="valor" th:text="${total}">0</span>
+        </div>
+        <div class="kpi">
+            <span class="etiqueta">En o bajo el minimo</span>
+            <span class="valor texto-neon" th:text="${bajos}">0</span>
+        </div>
+    </section>
+
+    <form class="d-flex flex-wrap gap-2 mb-3 align-items-end" method="get" th:action="@{/productos}">
+        <div>
+            <label class="form-label" for="q">Buscar producto</label>
+            <input class="form-control" type="search" id="q" name="q" th:value="${busqueda}"
+                   placeholder="Nombre del producto" maxlength="80" style="min-width: 240px;">
+        </div>
+        <div>
+            <label class="form-label" for="categoria">Categoria</label>
+            <select class="form-select" id="categoria" name="categoria" style="min-width: 200px;"
+                    onchange="this.form.submit()">
+                <option value="">Todas</option>
+                <option th:each="c : ${categorias}" th:value="${c}"
+                        th:selected="${categoriaSeleccionada != null and categoriaSeleccionada == c}"
+                        th:text="${c.etiqueta}">Categoria</option>
+            </select>
+        </div>
+        <button class="btn btn-contorno" type="submit">
+            <i class="bi bi-search"></i> Buscar
+        </button>
+        <a class="btn btn-contorno" th:href="@{/productos}"
+           th:if="${(busqueda != null and !busqueda.isBlank()) or categoriaSeleccionada != null}">Ver todos</a>
+    </form>
+
+    <div class="tabla-envoltura" th:if="${!#lists.isEmpty(productos)}">
+        <table class="tabla-neon">
+            <thead>
+            <tr>
+                <th>Producto</th>
+                <th>Categoria</th>
+                <th>Precio</th>
+                <th>Existencias</th>
+                <th>Minimo</th>
+                <th>Estado</th>
+                <th class="text-end">Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="p : ${productos}" th:classappend="${!p.activo} ? 'texto-gris' : ''">
+                <td>
+                    <span th:text="${p.nombre}">Producto</span>
+                    <div class="texto-gris" style="font-size: .72rem;"
+                         th:text="${p.activo} ? 'Disponible para venta' : 'Inactivo'">Estado</div>
+                </td>
+                <td th:text="${p.categoria.etiqueta}">Bebida</td>
+                <td th:text="${'$ ' + #numbers.formatDecimal(p.precio, 1, 2)}">$ 0</td>
+                <td>
+                    <span class="insignia" th:classappend="${p.stockBajo} ? 'activa' : 'exito'"
+                          th:text="${p.stock + ' unidades'}">0</span>
+                </td>
+                <td th:text="${p.stockMinimo}">0</td>
+                <td>
+                    <span class="insignia" th:classappend="${p.activo} ? 'exito' : 'apagada'"
+                          th:text="${p.activo} ? 'Activo' : 'Inactivo'">Activo</span>
+                </td>
+                <td>
+                    <div class="d-flex justify-content-end gap-2">
+                        <a class="btn-icono" th:if="${gestiona}" th:href="@{/productos/{id}/editar(id=${p.id})}"
+                           title="Editar">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <button type="button" class="btn-icono" th:if="${gestiona}"
+                                th:classappend="${p.activo} ? 'peligro' : ''"
+                                th:title="${p.activo} ? 'Desactivar' : 'Activar'"
+                                data-bs-toggle="modal" data-bs-target="#modalConfirmar"
+                                th:data-accion="@{/productos/{id}/estado(id=${p.id})}"
+                                th:data-mensaje="${p.activo ? 'Desactivar ' + p.nombre + '? Dejara de aparecer en ventas.' : 'Activar ' + p.nombre + '?'}">
+                            <i class="bi" th:classappend="${p.activo} ? 'bi-toggle-on' : 'bi-toggle-off'"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="vacio" th:if="${#lists.isEmpty(productos)}">
+        <i class="bi bi-box"></i>
+        <span th:if="${busqueda != null and !busqueda.isBlank()}">No hay productos que coincidan con la busqueda.</span>
+        <span th:if="${busqueda == null or busqueda.isBlank()}">Todavia no hay productos registrados.</span>
+        <div class="mt-3" th:if="${gestiona and (busqueda == null or busqueda.isBlank())}">
+            <a class="btn btn-neon btn-sm" th:href="@{/productos/nuevo}">Crear el primer producto</a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/comunes :: pie}"></footer>
+<div th:replace="~{fragments/comunes :: modalConfirmacion}"></div>
+<th:block th:replace="~{fragments/comunes :: scripts}"></th:block>
+
+</body>
+</html>

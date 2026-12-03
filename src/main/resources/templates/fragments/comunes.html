@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<!--
+  Fragmentos comunes: cabecera HTML, barra superior, avisos, token CSRF,
+  modal de confirmacion, pie y scripts. Todas las vistas del sistema los usan.
+-->
+<head th:fragment="head(titulo)">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Sistema de gestion de la discoteca Noctua Club">
+    <title th:text="${titulo} + ' | Noctua Club'">Noctua Club</title>
+    <link rel="icon" type="image/svg+xml" th:href="@{/img/logo.svg}">
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/vendor/bootstrap-icons/bootstrap-icons.min.css}">
+    <link rel="stylesheet" th:href="@{/css/estilo.css}">
+</head>
+
+<body>
+
+<!-- ==================================================================
+     Barra superior con identidad, navegacion por rol y sesion activa
+     ================================================================== -->
+<header class="barra-superior" th:fragment="barra(activo)">
+    <a class="marca" th:href="@{/panel}">
+        <img th:src="@{/img/logo.svg}" alt="Noctua Club">
+        <span>
+            Noctua
+            <small>Club &amp; Lounge</small>
+        </span>
+    </a>
+
+    <nav class="nav-principal" th:if="${session.usuarioSesion != null}" aria-label="Navegacion principal">
+        <a th:href="@{/panel}" th:classappend="${activo == 'panel'} ? 'activo' : ''">
+            <i class="bi bi-grid-1x2"></i> Panel
+        </a>
+        <a th:if="${session.usuarioSesion.rol.name() != 'BARTENDER'}"
+           th:href="@{/eventos}" th:classappend="${activo == 'eventos'} ? 'activo' : ''">
+            <i class="bi bi-calendar-event"></i> Eventos
+        </a>
+        <a th:if="${session.usuarioSesion.rol.name() != 'BARTENDER'}"
+           th:href="@{/clientes}" th:classappend="${activo == 'clientes'} ? 'activo' : ''">
+            <i class="bi bi-person-vcard"></i> Clientes
+        </a>
+        <a th:if="${session.usuarioSesion.rol.name() != 'BARTENDER'}"
+           th:href="@{/reservas}" th:classappend="${activo == 'reservas'} ? 'activo' : ''">
+            <i class="bi bi-journal-check"></i> Reservas
+        </a>
+        <a th:if="${session.usuarioSesion.rol.name() == 'PROPIETARIO' or session.usuarioSesion.rol.name() == 'TAQUILLA'}"
+           th:href="@{/taquilla}" th:classappend="${activo == 'taquilla'} ? 'activo' : ''">
+            <i class="bi bi-ticket-perforated"></i> Taquilla
+        </a>
+        <a th:if="${session.usuarioSesion.rol.name() != 'BARTENDER'}"
+           th:href="@{/ingresos}" th:classappend="${activo == 'ingresos'} ? 'activo' : ''">
+            <i class="bi bi-door-open"></i> Ingresos
+        </a>
+        <a th:if="${session.usuarioSesion.rol.name() == 'PROPIETARIO'
+                    or session.usuarioSesion.rol.name() == 'ADMIN_TURNO'
+                    or session.usuarioSesion.rol.name() == 'BARTENDER'}"
+           th:href="@{/productos}" th:classappend="${activo == 'productos'} ? 'activo' : ''">
+            <i class="bi bi-box"></i> Productos
+        </a>
+        <a th:if="${session.usuarioSesion.rol.name() == 'PROPIETARIO'
+                    or session.usuarioSesion.rol.name() == 'ADMIN_TURNO'
+                    or session.usuarioSesion.rol.name() == 'BARTENDER'}"
+           th:href="@{/ventas}" th:classappend="${activo == 'ventas'} ? 'activo' : ''">
+            <i class="bi bi-receipt"></i> Ventas
+        </a>
+        <a th:if="${session.usuarioSesion.rol.name() == 'PROPIETARIO'
+                    or session.usuarioSesion.rol.name() == 'ADMIN_TURNO'
+                    or session.usuarioSesion.rol.name() == 'BARTENDER'}"
+           th:href="@{/inventario}" th:classappend="${activo == 'inventario'} ? 'activo' : ''">
+            <i class="bi bi-box-seam"></i> Inventario
+        </a>
+        <a th:href="@{/turnos}" th:classappend="${activo == 'turnos'} ? 'activo' : ''">
+            <i class="bi bi-clock-history"></i> Turnos
+        </a>
+        <a th:if="${session.usuarioSesion.rol.name() == 'PROPIETARIO'
+                    or session.usuarioSesion.rol.name() == 'ADMIN_TURNO'
+                    or session.usuarioSesion.rol.name() == 'SEGURIDAD'}"
+           th:href="@{/incidencias}" th:classappend="${activo == 'incidencias'} ? 'activo' : ''">
+            <i class="bi bi-shield-exclamation"></i> Incidencias
+        </a>
+        <a th:if="${session.usuarioSesion.rol.name() == 'PROPIETARIO'
+                    or session.usuarioSesion.rol.name() == 'ADMIN_TURNO'}"
+           th:href="@{/reportes}" th:classappend="${activo == 'reportes'} ? 'activo' : ''">
+            <i class="bi bi-bar-chart"></i> Reportes
+        </a>
+        <a th:if="${session.usuarioSesion.rol.name() == 'PROPIETARIO'}"
+           th:href="@{/usuarios}" th:classappend="${activo == 'usuarios'} ? 'activo' : ''">
+            <i class="bi bi-people"></i> Usuarios
+        </a>
+        <a th:href="@{/perfil}" th:classappend="${activo == 'perfil'} ? 'activo' : ''">
+            <i class="bi bi-person-badge"></i> Mi perfil
+        </a>
+    </nav>
+
+    <div class="usuario-chip" th:if="${session.usuarioSesion != null}">
+        <span class="texto-usuario">
+            <span class="nombre" th:text="${session.usuarioSesion.nombre}">Usuario</span>
+            <span class="rol" th:text="${session.usuarioSesion.rolEtiqueta}">Rol</span>
+        </span>
+        <span class="avatar" th:text="${#strings.substring(session.usuarioSesion.nombre, 0, 1)}">U</span>
+    </div>
+
+    <form th:if="${session.usuarioSesion != null}" th:action="@{/logout}" method="post" class="m-0">
+        <input type="hidden" name="_csrf" th:value="${session.tokenCsrf}">
+        <button type="submit" class="btn btn-contorno btn-sm" title="Cerrar sesion">
+            <i class="bi bi-box-arrow-right"></i> Salir
+        </button>
+    </form>
+</header>
+
+<!-- ==================================================================
+     Avisos de exito, error e informacion
+     ================================================================== -->
+<div th:fragment="mensajes">
+    <div class="aviso exito" th:if="${exito}">
+        <i class="bi bi-check-circle"></i>
+        <span th:text="${exito}">Operacion realizada.</span>
+    </div>
+    <div class="aviso error" th:if="${error}">
+        <i class="bi bi-exclamation-octagon"></i>
+        <span th:text="${error}">Ocurrio un error.</span>
+    </div>
+    <div class="aviso info" th:if="${aviso}">
+        <i class="bi bi-info-circle"></i>
+        <span th:text="${aviso}">Aviso.</span>
+    </div>
+</div>
+
+<!-- ==================================================================
+     Token CSRF obligatorio en todos los formularios POST
+     ================================================================== -->
+<input th:fragment="csrf" type="hidden" name="_csrf" th:value="${session.tokenCsrf}">
+
+<!-- ==================================================================
+     Modal unico de confirmacion para operaciones destructivas.
+     El boton que lo abre define data-accion y data-mensaje.
+     ================================================================== -->
+<div th:fragment="modalConfirmacion" class="modal fade" id="modalConfirmar" tabindex="-1"
+     aria-labelledby="tituloConfirmar" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title h5" id="tituloConfirmar">Confirmar operacion</h2>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-0" id="mensajeConfirmar">Esta seguro de continuar?</p>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-contorno" data-bs-dismiss="modal">Cancelar</button>
+                <form method="post" id="formConfirmar" class="m-0">
+                    <input type="hidden" name="_csrf" th:value="${session.tokenCsrf}">
+                    <button type="submit" class="btn btn-neon">
+                        <i class="bi bi-check2"></i> Confirmar
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ==================================================================
+     Pie del sitio
+     ================================================================== -->
+<footer class="pie-sitio" th:fragment="pie">
+    <span>Noctua Club &middot; Sistema de gestion</span>
+    <span>Spring MVC &middot; Thymeleaf &middot; MySQL</span>
+</footer>
+
+<!-- ==================================================================
+     Scripts
+     ================================================================== -->
+<th:block th:fragment="scripts">
+    <script th:src="@{/vendor/bootstrap/bootstrap.bundle.min.js}"></script>
+    <script th:src="@{/js/app.js}"></script>
+</th:block>
+
+</body>
+</html>

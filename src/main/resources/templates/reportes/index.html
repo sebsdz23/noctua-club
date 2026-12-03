@@ -1,0 +1,339 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/comunes :: head('Reportes')}"></head>
+<body>
+
+<header th:replace="~{fragments/comunes :: barra('reportes')}"></header>
+
+<main class="contenido">
+
+    <div th:replace="~{fragments/comunes :: mensajes}"></div>
+
+    <div class="encabezado">
+        <div>
+            <span class="antetitulo">Cierre y estadisticas</span>
+            <h1>Reportes</h1>
+            <p>Cierre de caja por turno y consolidados de reservas, ingresos, ventas e inventario.</p>
+        </div>
+        <div class="acciones">
+            <span class="insignia" th:classappend="${turnoAbierto != null} ? 'activa' : 'apagada'">
+                <span class="punto-estado"></span>
+                <span th:text="${turnoAbierto != null} ? 'Turno abierto' : 'Sin turno abierto'">Turno</span>
+            </span>
+        </div>
+    </div>
+
+    <div class="aviso info" th:if="${!propietario}">
+        <i class="bi bi-eye"></i>
+        <span>Como administrador de turno solo ves los turnos que abriste o cerraste.</span>
+    </div>
+
+    <form class="d-flex flex-wrap gap-2 mb-3 align-items-end" method="get" th:action="@{/reportes}"
+          th:if="${!#lists.isEmpty(turnos)}">
+        <div>
+            <label class="form-label" for="turnoId">Turno</label>
+            <select class="form-select" id="turnoId" name="turnoId" style="min-width: 380px;"
+                    onchange="this.form.submit()">
+                <option th:each="t : ${turnos}" th:value="${t.id}"
+                        th:selected="${turnoSeleccionado != null and turnoSeleccionado.id == t.id}"
+                        th:text="${'Turno #' + t.id + ' - ' + #temporals.format(t.fechaApertura, 'dd/MM/yyyy HH:mm') + ' - ' + t.estado.etiqueta}">
+                    Turno
+                </option>
+            </select>
+        </div>
+    </form>
+
+    <div class="vacio" th:if="${turnoSeleccionado == null}">
+        <i class="bi bi-bar-chart"></i>
+        No hay turnos disponibles para generar reportes.
+    </div>
+
+    <div th:if="${turnoSeleccionado != null}">
+
+        <section class="franja-kpi">
+            <div class="kpi">
+                <span class="etiqueta">Productos</span>
+                <span class="valor" style="font-size: 1.3rem;"
+                      th:text="${'$ ' + #numbers.formatDecimal(totalProductos, 1, 2)}">$ 0</span>
+            </div>
+            <div class="kpi">
+                <span class="etiqueta">Entradas</span>
+                <span class="valor" style="font-size: 1.3rem;"
+                      th:text="${'$ ' + #numbers.formatDecimal(totalEntradas, 1, 2)}">$ 0</span>
+            </div>
+            <div class="kpi">
+                <span class="etiqueta">Recaudado</span>
+                <span class="valor texto-neon" style="font-size: 1.4rem;"
+                      th:text="${'$ ' + #numbers.formatDecimal(recaudado, 1, 2)}">$ 0</span>
+            </div>
+            <div class="kpi">
+                <span class="etiqueta">Ingresos</span>
+                <span class="valor" th:text="${ingresosTurno}">0</span>
+            </div>
+            <div class="kpi">
+                <span class="etiqueta">Ventas</span>
+                <span class="valor" th:text="${ventasCount}">0</span>
+            </div>
+            <div class="kpi">
+                <span class="etiqueta">Unidades</span>
+                <span class="valor" th:text="${unidadesTurno}">0</span>
+            </div>
+        </section>
+
+        <div class="panel-vidrio mb-3">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+                <div>
+                    <h2 class="mb-1" th:text="${'Turno #' + turnoSeleccionado.id}">Turno</h2>
+                    <span class="texto-gris" style="font-size: .82rem;">
+                        <span th:text="${#temporals.format(turnoSeleccionado.fechaApertura, 'dd/MM/yyyy HH:mm')}">apertura</span>
+                        <span th:if="${turnoSeleccionado.fechaCierre != null}"
+                              th:text="' a ' + ${#temporals.format(turnoSeleccionado.fechaCierre, 'dd/MM/yyyy HH:mm')}">cierre</span>
+                        &middot; Responsable: <span th:text="${turnoSeleccionado.responsable.nombre}">Usuario</span>
+                    </span>
+                </div>
+                <span class="insignia" th:classappend="${turnoSeleccionado.estaAbierto()} ? 'exito' : 'apagada'"
+                      th:text="${turnoSeleccionado.estado.etiqueta}">Estado</span>
+            </div>
+        </div>
+
+        <div class="row g-3">
+            <div class="col-lg-5">
+                <div class="panel-vidrio h-100">
+                    <h2>Productos mas vendidos</h2>
+                    <div class="tabla-envoltura" th:if="${!#lists.isEmpty(masVendidosTurno)}">
+                        <table class="tabla-neon">
+                            <thead>
+                            <tr><th>Producto</th><th>Unidades</th><th class="text-end">Total</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="p : ${masVendidosTurno}">
+                                <td th:text="${p.nombre}">Producto</td>
+                                <td th:text="${p.cantidad}">0</td>
+                                <td class="text-end" th:text="${'$ ' + #numbers.formatDecimal(p.total, 1, 2)}">$ 0</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="vacio" th:if="${#lists.isEmpty(masVendidosTurno)}">
+                        <i class="bi bi-bar-chart"></i> Sin ventas de productos en el turno.
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="panel-vidrio h-100">
+                    <h2>Ventas del turno</h2>
+                    <div class="tabla-envoltura" th:if="${!#lists.isEmpty(ventas)}">
+                        <table class="tabla-neon">
+                            <thead>
+                            <tr><th>Venta</th><th>Hora</th><th>Vendedor</th><th class="text-end">Total</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="v : ${ventas}">
+                                <td><a th:href="@{/ventas/{id}(id=${v.id})}" th:text="${v.codigo}">VTA</a></td>
+                                <td th:text="${#temporals.format(v.fechaHora, 'HH:mm')}">hora</td>
+                                <td th:text="${v.usuario != null ? v.usuario.nombre : '-'}">Usuario</td>
+                                <td class="text-end" th:text="${'$ ' + #numbers.formatDecimal(v.total, 1, 2)}">$ 0</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="vacio" th:if="${#lists.isEmpty(ventas)}">
+                        <i class="bi bi-receipt"></i> Sin ventas en el turno.
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="panel-vidrio h-100">
+                    <h2>Entradas del turno</h2>
+                    <div class="tabla-envoltura" th:if="${!#lists.isEmpty(entradas)}">
+                        <table class="tabla-neon">
+                            <thead>
+                            <tr><th>Entrada</th><th>Evento</th><th>Tipo</th><th>Cant.</th><th class="text-end">Total</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="e : ${entradas}">
+                                <td th:text="${e.codigo}">ENT</td>
+                                <td th:text="${e.evento.nombre}">Evento</td>
+                                <td th:text="${e.tipo.etiqueta}">Tipo</td>
+                                <td th:text="${e.cantidad}">1</td>
+                                <td class="text-end" th:text="${'$ ' + #numbers.formatDecimal(e.total, 1, 2)}">$ 0</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="vacio" th:if="${#lists.isEmpty(entradas)}">
+                        <i class="bi bi-ticket"></i> Sin entradas emitidas en el turno.
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="panel-vidrio h-100">
+                    <h2>Incidencias del turno</h2>
+                    <div class="tabla-envoltura" th:if="${!#lists.isEmpty(incidenciasTurno)}">
+                        <table class="tabla-neon">
+                            <thead>
+                            <tr><th>Hora</th><th>Gravedad</th><th>Descripcion</th><th>Estado</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="i : ${incidenciasTurno}">
+                                <td th:text="${#temporals.format(i.fechaHora, 'HH:mm')}">hora</td>
+                                <td th:text="${i.gravedad.etiqueta}">Gravedad</td>
+                                <td th:text="${i.descripcion}">Descripcion</td>
+                                <td th:text="${i.estado.etiqueta}">Estado</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="vacio" th:if="${#lists.isEmpty(incidenciasTurno)}">
+                        <i class="bi bi-shield-check"></i> Sin incidencias en el turno.
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div class="panel-vidrio">
+                    <h2>Movimientos de inventario del turno</h2>
+                    <div class="tabla-envoltura" th:if="${!#lists.isEmpty(movimientos)}">
+                        <table class="tabla-neon">
+                            <thead>
+                            <tr><th>Hora</th><th>Producto</th><th>Tipo</th><th>Cant.</th><th>Resultante</th><th>Motivo</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="m : ${movimientos}">
+                                <td th:text="${#temporals.format(m.fechaHora, 'dd/MM HH:mm')}">fecha</td>
+                                <td th:text="${m.producto.nombre}">Producto</td>
+                                <td th:text="${m.tipo.etiqueta}">Tipo</td>
+                                <td th:text="${m.cantidad}">0</td>
+                                <td th:text="${m.stockResultante}">0</td>
+                                <td th:text="${m.motivo}">Motivo</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="vacio" th:if="${#lists.isEmpty(movimientos)}">
+                        <i class="bi bi-box"></i> Sin movimientos de inventario en el turno.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Consolidado general, solo propietario -->
+    <div th:if="${propietario}">
+        <div class="d-flex align-items-center justify-content-between mt-5 mb-3">
+            <h2 class="h5 m-0">Consolidado general</h2>
+            <span class="texto-gris" style="font-size: .8rem;">Datos historicos de toda la operacion</span>
+        </div>
+
+        <section class="franja-kpi">
+            <div class="kpi">
+                <span class="etiqueta">Ventas historicas</span>
+                <span class="valor" style="font-size: 1.35rem;"
+                      th:text="${'$ ' + #numbers.formatDecimal(totalVentasGlobal, 1, 2)}">$ 0</span>
+            </div>
+            <div class="kpi">
+                <span class="etiqueta">Unidades vendidas</span>
+                <span class="valor" th:text="${unidadesGlobal}">0</span>
+            </div>
+            <div class="kpi">
+                <span class="etiqueta">Incidencias abiertas</span>
+                <span class="valor texto-neon" th:text="${incidenciasAbiertas}">0</span>
+            </div>
+            <div class="kpi">
+                <span class="etiqueta">Productos en alerta</span>
+                <span class="valor" th:text="${#lists.size(stockBajo)}">0</span>
+            </div>
+        </section>
+
+        <div class="row g-3">
+            <div class="col-lg-8">
+                <div class="panel-vidrio h-100">
+                    <h2>Reservas y aforo por evento</h2>
+                    <div class="tabla-envoltura" th:if="${!#lists.isEmpty(resumenEventos)}">
+                        <table class="tabla-neon">
+                            <thead>
+                            <tr>
+                                <th>Evento</th>
+                                <th>Fecha</th>
+                                <th>Reservas</th>
+                                <th>Personas</th>
+                                <th>Entradas</th>
+                                <th>Ocupado</th>
+                                <th>Libres</th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="r : ${resumenEventos}">
+                                <td>
+                                    <a th:href="@{/eventos/{id}(id=${r.evento.id})}" th:text="${r.evento.nombre}">Evento</a>
+                                </td>
+                                <td th:text="${#temporals.format(r.evento.fecha, 'dd/MM/yyyy')}">fecha</td>
+                                <td th:text="${r.reservas}">0</td>
+                                <td th:text="${r.personasReservas}">0</td>
+                                <td th:text="${r.entradas}">0</td>
+                                <td th:text="${r.ocupado + ' / ' + r.evento.aforo}">0</td>
+                                <td th:text="${r.disponible}">0</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="vacio" th:if="${#lists.isEmpty(resumenEventos)}">
+                        <i class="bi bi-calendar-x"></i> No hay eventos registrados.
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-4">
+                <div class="panel-vidrio mb-3">
+                    <h2>Mas vendidos (historico)</h2>
+                    <div class="tabla-envoltura" th:if="${!#lists.isEmpty(masVendidosGlobal)}">
+                        <table class="tabla-neon">
+                            <thead>
+                            <tr><th>Producto</th><th>Unid.</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="p : ${masVendidosGlobal}">
+                                <td th:text="${p.nombre}">Producto</td>
+                                <td th:text="${p.cantidad}">0</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="vacio" th:if="${#lists.isEmpty(masVendidosGlobal)}">
+                        <i class="bi bi-bar-chart"></i> Sin ventas registradas.
+                    </div>
+                </div>
+
+                <div class="panel-vidrio">
+                    <h2>Stock bajo</h2>
+                    <div class="tabla-envoltura" th:if="${!#lists.isEmpty(stockBajo)}">
+                        <table class="tabla-neon">
+                            <thead>
+                            <tr><th>Producto</th><th>Stock</th><th>Min.</th></tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="p : ${stockBajo}">
+                                <td th:text="${p.nombre}">Producto</td>
+                                <td class="texto-neon" th:text="${p.stock}">0</td>
+                                <td th:text="${p.stockMinimo}">0</td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                    <div class="vacio" th:if="${#lists.isEmpty(stockBajo)}">
+                        <i class="bi bi-check-circle"></i> Todas las existencias estan por encima del minimo.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/comunes :: pie}"></footer>
+<th:block th:replace="~{fragments/comunes :: scripts}"></th:block>
+
+</body>
+</html>

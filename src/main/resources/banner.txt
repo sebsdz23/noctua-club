@@ -1,0 +1,6 @@
+=====================================================================
+   D I S C O T E C A   -   S I S T E M A   D E   G E S T I O N
+=====================================================================
+  Spring Boot 3.5.6 | Spring MVC | Thymeleaf | JPA | MySQL
+  Modulos activos en esta version: autenticacion, usuarios, eventos
+=====================================================================

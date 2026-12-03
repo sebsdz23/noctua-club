@@ -1,0 +1,27 @@
+# Plantilla de configuracion. Copiala como application.properties y ajusta
+# los valores a tu instalacion local de MySQL (create database discoteca).
+spring.application.name=discoteca
+
+server.port=8090
+server.servlet.session.tracking-modes=cookie
+
+# Cookie de sesion endurecida: HttpOnly y SameSite=Lax. Activa "secure" solo
+# cuando publiques la aplicacion por HTTPS.
+server.servlet.session.cookie.http-only=true
+server.servlet.session.cookie.same-site=lax
+
+spring.datasource.url=jdbc:mysql://127.0.0.1:3306/discoteca?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Bogota&characterEncoding=UTF-8
+spring.datasource.username=CAMBIAR_USUARIO
+spring.datasource.password=CAMBIAR_CLAVE
+spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
+
+spring.jpa.hibernate.ddl-auto=update
+spring.jpa.open-in-view=true
+spring.jpa.show-sql=false
+spring.jpa.properties.hibernate.format_sql=true
+
+spring.thymeleaf.cache=false
+spring.thymeleaf.encoding=UTF-8
+spring.thymeleaf.mode=HTML
+
+server.error.whitelabel.enabled=false

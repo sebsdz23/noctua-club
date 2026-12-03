@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/comunes :: head('Reserva')}"></head>
+<body>
+
+<header th:replace="~{fragments/comunes :: barra('reservas')}"></header>
+
+<main class="contenido" style="max-width: 860px;">
+
+    <div class="encabezado">
+        <div>
+            <span class="antetitulo">Aforo</span>
+            <h1>Nueva reserva</h1>
+            <p>La reserva descuenta cupo de inmediato. Nace pendiente y se confirma antes del ingreso.</p>
+        </div>
+        <div class="acciones">
+            <a class="btn btn-contorno" th:href="@{/reservas}">
+                <i class="bi bi-arrow-left"></i> Volver
+            </a>
+        </div>
+    </div>
+
+    <div class="alerta-formulario" th:if="${error}">
+        <i class="bi bi-exclamation-octagon"></i>
+        <span th:text="${error}">Error</span>
+    </div>
+
+    <div class="alert alert-warning" th:if="${#lists.isEmpty(clientes) or #lists.isEmpty(eventos)}"
+         style="background: rgba(255,193,7,.1); border-color: rgba(255,193,7,.35); color: #ffd77a;">
+        <i class="bi bi-info-circle"></i>
+        <span th:if="${#lists.isEmpty(clientes)}">No hay clientes activos: registra uno en <a th:href="@{/clientes/nuevo}">Clientes</a>.</span>
+        <span th:if="${#lists.isEmpty(eventos)}">No hay eventos programados o en curso.</span>
+    </div>
+
+    <div class="panel-vidrio">
+        <form th:action="@{/reservas/nuevo}" th:object="${formulario}" method="post" novalidate>
+            <input type="hidden" name="_csrf" th:value="${session.tokenCsrf}">
+
+            <div class="alerta-formulario" th:if="${#fields.hasGlobalErrors()}">
+                <div th:each="err : ${#fields.globalErrors()}" th:text="${err}">Error</div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-7">
+                    <label class="form-label" for="clienteId">Cliente</label>
+                    <select class="form-select" id="clienteId" th:field="*{clienteId}" th:errorclass="is-invalid">
+                        <option value="">Selecciona un cliente</option>
+                        <option th:each="c : ${clientes}" th:value="${c.id}"
+                                th:text="${c.nombreCompleto + ' — ' + c.documento}">Cliente</option>
+                    </select>
+                    <span class="texto-error" th:if="${#fields.hasErrors('clienteId')}" th:errors="*{clienteId}"></span>
+                </div>
+
+                <div class="col-md-5">
+                    <label class="form-label" for="cantidadPersonas">Personas</label>
+                    <input class="form-control" type="number" id="cantidadPersonas" th:field="*{cantidadPersonas}"
+                           th:errorclass="is-invalid" min="1" max="1000">
+                    <span class="texto-error" th:if="${#fields.hasErrors('cantidadPersonas')}"
+                          th:errors="*{cantidadPersonas}"></span>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label" for="eventoId">Evento</label>
+                    <select class="form-select" id="eventoId" th:field="*{eventoId}" th:errorclass="is-invalid">
+                        <option value="">Selecciona un evento</option>
+                        <option th:each="e : ${eventos}" th:value="${e.id}"
+                                th:text="${e.nombre + ' — ' + #temporals.format(e.fecha, 'dd/MM/yyyy') + ' ' + #temporals.format(e.horaInicio, 'HH:mm') + ' — ' + disponibles[e.id] + ' cupos libres'}">
+                            Evento
+                        </option>
+                    </select>
+                    <span class="texto-error" th:if="${#fields.hasErrors('eventoId')}" th:errors="*{eventoId}"></span>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label" for="observaciones">Observaciones (opcional)</label>
+                    <input class="form-control" type="text" id="observaciones" th:field="*{observaciones}"
+                           th:errorclass="is-invalid" maxlength="300" placeholder="Cumpleanos, mesa reservada, lista...">
+                    <span class="texto-error" th:if="${#fields.hasErrors('observaciones')}"
+                          th:errors="*{observaciones}"></span>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-neon"
+                        th:disabled="${#lists.isEmpty(clientes) or #lists.isEmpty(eventos)}">
+                    <i class="bi bi-check2"></i> Crear reserva
+                </button>
+                <a class="btn btn-contorno" th:href="@{/reservas}">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/comunes :: pie}"></footer>
+<th:block th:replace="~{fragments/comunes :: scripts}"></th:block>
+
+</body>
+</html>

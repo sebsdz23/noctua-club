@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/comunes :: head('Acceso denegado')}"></head>
+<body>
+
+<header th:replace="~{fragments/comunes :: barra('')}"></header>
+
+<main class="contenido" style="max-width: 640px;">
+    <div class="panel-vidrio text-center" style="padding: 3rem 2rem;">
+        <div class="icono-mosaico mx-auto mb-3" style="width: 62px; height: 62px; font-size: 1.7rem;">
+            <i class="bi bi-shield-lock"></i>
+        </div>
+        <span class="antetitulo">Acceso restringido</span>
+        <h1 class="h3">No puedes entrar aqui</h1>
+        <p class="texto-gris" th:text="${detalle}">Tu rol no tiene permiso para esta operacion.</p>
+
+        <div class="d-flex justify-content-center gap-2 mt-4">
+            <a class="btn btn-neon" th:href="@{/panel}">
+                <i class="bi bi-grid-1x2"></i> Volver al panel
+            </a>
+            <a class="btn btn-contorno" th:href="@{/perfil}">Mi perfil</a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/comunes :: pie}"></footer>
+<th:block th:replace="~{fragments/comunes :: scripts}"></th:block>
+
+</body>
+</html>

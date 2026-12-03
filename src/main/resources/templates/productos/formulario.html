@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/comunes :: head('Producto')}"></head>
+<body>
+
+<header th:replace="~{fragments/comunes :: barra('productos')}"></header>
+
+<main class="contenido" style="max-width: 860px;">
+
+    <div class="encabezado">
+        <div>
+            <span class="antetitulo">Inventario</span>
+            <h1 th:text="${edicion} ? 'Editar producto' : 'Nuevo producto'">Nuevo producto</h1>
+            <p>El precio se guarda como foto del momento: las ventas anteriores no cambian si lo modificas.</p>
+        </div>
+        <div class="acciones">
+            <a class="btn btn-contorno" th:href="@{/productos}">
+                <i class="bi bi-arrow-left"></i> Volver
+            </a>
+        </div>
+    </div>
+
+    <div class="panel-vidrio">
+        <form th:action="${edicion} ? @{/productos/{id}/editar(id=${formulario.id})} : @{/productos/nuevo}"
+              th:object="${formulario}" method="post" novalidate>
+            <input type="hidden" name="_csrf" th:value="${session.tokenCsrf}">
+
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <label class="form-label" for="nombre">Nombre del producto</label>
+                    <input class="form-control" type="text" id="nombre" th:field="*{nombre}"
+                           th:errorclass="is-invalid" maxlength="80" placeholder="Ej. Aguardiente, cerveza, snack">
+                    <span class="texto-error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label" for="categoria">Categoria</label>
+                    <select class="form-select" id="categoria" th:field="*{categoria}" th:errorclass="is-invalid">
+                        <option th:each="c : ${categorias}" th:value="${c}" th:text="${c.etiqueta}">Categoria</option>
+                    </select>
+                    <span class="texto-error" th:if="${#fields.hasErrors('categoria')}"
+                          th:errors="*{categoria}"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label" for="precio">Precio de venta</label>
+                    <input class="form-control" type="number" id="precio" th:field="*{precio}"
+                           th:errorclass="is-invalid" min="0" step="0.01">
+                    <span class="texto-error" th:if="${#fields.hasErrors('precio')}" th:errors="*{precio}"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label" for="stockMinimo">Stock minimo</label>
+                    <input class="form-control" type="number" id="stockMinimo" th:field="*{stockMinimo}"
+                           th:errorclass="is-invalid" min="0">
+                    <span class="texto-error" th:if="${#fields.hasErrors('stockMinimo')}"
+                          th:errors="*{stockMinimo}"></span>
+                    <span class="texto-gris" style="font-size: .72rem;">Avisa cuando la existencia llegue a este valor.</span>
+                </div>
+
+                <div class="col-md-4" th:unless="${edicion}">
+                    <label class="form-label" for="stock">Existencias iniciales</label>
+                    <input class="form-control" type="number" id="stock" th:field="*{stock}"
+                           th:errorclass="is-invalid" min="0">
+                    <span class="texto-error" th:if="${#fields.hasErrors('stock')}" th:errors="*{stock}"></span>
+                </div>
+
+                <div class="col-md-4" th:if="${edicion}">
+                    <label class="form-label">Existencias actuales</label>
+                    <input class="form-control" type="text"
+                           th:value="${formulario.stock + ' unidades'}" readonly>
+                    <span class="texto-gris" style="font-size: .72rem;">
+                        Se modifican con movimientos en Inventario.
+                    </span>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-neon">
+                    <i class="bi bi-check2"></i>
+                    <span th:text="${edicion} ? 'Guardar cambios' : 'Crear producto'">Guardar</span>
+                </button>
+                <a class="btn btn-contorno" th:href="@{/productos}">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/comunes :: pie}"></footer>
+<th:block th:replace="~{fragments/comunes :: scripts}"></th:block>
+
+</body>
+</html>

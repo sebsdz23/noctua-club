@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/comunes :: head('Detalle del evento')}"></head>
+<body>
+
+<header th:replace="~{fragments/comunes :: barra('eventos')}"></header>
+
+<main class="contenido" style="max-width: 980px;">
+
+    <div th:replace="~{fragments/comunes :: mensajes}"></div>
+
+    <div class="encabezado">
+        <div>
+            <span class="antetitulo">Evento</span>
+            <h1 th:text="${evento.nombre}">Evento</h1>
+            <p th:text="${evento.descripcion != null and !evento.descripcion.isEmpty()} ? ${evento.descripcion} : 'Sin descripcion registrada.'">Descripcion</p>
+        </div>
+        <div class="acciones">
+            <a class="btn btn-contorno" th:href="@{/eventos}">
+                <i class="bi bi-arrow-left"></i> Volver
+            </a>
+            <a class="btn btn-neon" th:if="${gestiona}" th:href="@{/eventos/{id}/editar(id=${evento.id})}">
+                <i class="bi bi-pencil"></i> Editar
+            </a>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-4">
+            <div class="panel-vidrio h-100">
+                <h2>Aforo</h2>
+                <div class="d-flex justify-content-between align-items-end">
+                    <div>
+                        <span class="dato-grande" th:text="${ocupado}">0</span>
+                        <span class="texto-gris" th:text="'/ ' + ${evento.aforo} + ' personas'">/ 100</span>
+                    </div>
+                    <span class="insignia" th:classappend="${disponible > 0} ? 'exito' : 'activa'"
+                          th:text="${disponible} + ' disponibles'">0 disponibles</span>
+                </div>
+                <div class="medidor-aforo mt-3">
+                    <span th:style="'width:' + ${ocupado * 100 / evento.aforo} + '%'"></span>
+                </div>
+                <p class="texto-gris mt-3 mb-0" style="font-size: .78rem;">
+                    Se contabilizan reservas no canceladas y entradas vigentes o ya utilizadas.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <div class="panel-vidrio h-100">
+                <h2>Programacion</h2>
+                <ul class="lista-limpia">
+                    <li>
+                        <span class="texto-gris"><i class="bi bi-calendar3"></i> Fecha</span>
+                        <span th:text="${#temporals.format(evento.fecha, 'EEEE dd/MM/yyyy')}">01/01/2026</span>
+                    </li>
+                    <li>
+                        <span class="texto-gris"><i class="bi bi-clock"></i> Horario</span>
+                        <span th:text="${#temporals.format(evento.horaInicio, 'HH:mm')} + ' - ' + ${#temporals.format(evento.horaFin, 'HH:mm')}">22:00</span>
+                    </li>
+                    <li>
+                        <span class="texto-gris"><i class="bi bi-ticket-perforated"></i> Precio de entrada</span>
+                        <span th:text="${'$ ' + #numbers.formatDecimal(evento.precioEntrada, 1, 2)}">$ 0</span>
+                    </li>
+                    <li>
+                        <span class="texto-gris"><i class="bi bi-activity"></i> Estado</span>
+                        <span class="insignia"
+                              th:classappend="${evento.estado.name() == 'EN_CURSO'} ? 'activa' : (${evento.estado.name() == 'CANCELADO'} ? 'apagada' : 'neutra')"
+                              th:text="${evento.estado.etiqueta}">Programado</span>
+                    </li>
+                    <li>
+                        <span class="texto-gris"><i class="bi bi-person-badge"></i> Creado por</span>
+                        <span th:text="${evento.creadoPor.nombre}">Usuario</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel-vidrio mt-3">
+        <h2>Operacion</h2>
+        <div class="row g-2">
+            <div class="col-md-4">
+                <a class="tarjeta-mosaico" th:href="@{/reservas(eventoId=${evento.id})}"
+                   style="min-height: 120px; padding: 1rem;">
+                    <span class="icono-mosaico" style="width: 38px; height: 38px; font-size: 1.05rem;">
+                        <i class="bi bi-journal-check"></i>
+                    </span>
+                    <h2 style="font-size: .98rem;">Reservas del evento</h2>
+                    <span class="dato"><span>Confirmar y cancelar</span><i class="bi bi-arrow-up-right"></i></span>
+                </a>
+            </div>
+            <div class="col-md-4"
+                 th:if="${session.usuarioSesion.rol.name() == 'PROPIETARIO' or session.usuarioSesion.rol.name() == 'TAQUILLA'}">
+                <a class="tarjeta-mosaico" th:href="@{/taquilla(eventoId=${evento.id})}"
+                   style="min-height: 120px; padding: 1rem;">
+                    <span class="icono-mosaico" style="width: 38px; height: 38px; font-size: 1.05rem;">
+                        <i class="bi bi-ticket-perforated"></i>
+                    </span>
+                    <h2 style="font-size: .98rem;">Taquilla</h2>
+                    <span class="dato"><span>Vender entradas</span><i class="bi bi-arrow-up-right"></i></span>
+                </a>
+            </div>
+            <div class="col-md-4">
+                <a class="tarjeta-mosaico" th:href="@{/ingresos(eventoId=${evento.id})}"
+                   style="min-height: 120px; padding: 1rem;">
+                    <span class="icono-mosaico" style="width: 38px; height: 38px; font-size: 1.05rem;">
+                        <i class="bi bi-door-open"></i>
+                    </span>
+                    <h2 style="font-size: .98rem;">Control de ingreso</h2>
+                    <span class="dato"><span>Verificar en puerta</span><i class="bi bi-arrow-up-right"></i></span>
+                </a>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/comunes :: pie}"></footer>
+<th:block th:replace="~{fragments/comunes :: scripts}"></th:block>
+
+</body>
+</html>

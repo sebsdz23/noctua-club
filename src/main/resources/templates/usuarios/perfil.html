@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/comunes :: head('Mi perfil')}"></head>
+<body>
+
+<header th:replace="~{fragments/comunes :: barra('perfil')}"></header>
+
+<main class="contenido" style="max-width: 820px;">
+
+    <div th:replace="~{fragments/comunes :: mensajes}"></div>
+
+    <div class="encabezado">
+        <div>
+            <span class="antetitulo">Cuenta</span>
+            <h1>Mi perfil</h1>
+            <p>Datos de tu cuenta y seguridad de la clave.</p>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-5">
+            <div class="panel-vidrio h-100">
+                <h2>Datos</h2>
+                <div class="d-flex align-items-center gap-3 mb-3">
+                    <span class="avatar" style="width: 52px; height: 52px; font-size: 1.2rem;"
+                          th:text="${#strings.substring(usuario.nombre, 0, 1)}">U</span>
+                    <div>
+                        <div style="font-weight: 650;" th:text="${usuario.nombre}">Nombre</div>
+                        <div class="texto-gris" style="font-size: .82rem;" th:text="${usuario.usuario}">usuario</div>
+                    </div>
+                </div>
+
+                <ul class="lista-limpia">
+                    <li>
+                        <span class="texto-gris">Rol</span>
+                        <span class="insignia activa" th:text="${usuario.rol.etiqueta}">Rol</span>
+                    </li>
+                    <li>
+                        <span class="texto-gris">Correo</span>
+                        <span th:text="${usuario.correo}">correo</span>
+                    </li>
+                    <li>
+                        <span class="texto-gris">Estado</span>
+                        <span class="insignia" th:classappend="${usuario.activo} ? 'exito' : 'apagada'"
+                              th:text="${usuario.activo} ? 'Activo' : 'Inactivo'">Activo</span>
+                    </li>
+                    <li>
+                        <span class="texto-gris">Cuenta creada</span>
+                        <span th:text="${#temporals.format(usuario.creadoEn, 'dd/MM/yyyy HH:mm')}">01/01/2026</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="col-md-7">
+            <div class="panel-vidrio h-100">
+                <h2>Cambiar clave</h2>
+
+                <form th:action="@{/perfil/clave}" th:object="${formulario}" method="post" novalidate>
+                    <input type="hidden" name="_csrf" th:value="${session.tokenCsrf}">
+
+                    <div class="mb-3">
+                        <label class="form-label" for="claveActual">Clave actual</label>
+                        <input class="form-control" type="password" id="claveActual" th:field="*{claveActual}"
+                               th:errorclass="is-invalid" maxlength="64" autocomplete="current-password">
+                        <span class="texto-error" th:if="${#fields.hasErrors('claveActual')}"
+                              th:errors="*{claveActual}"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="clave">Clave nueva</label>
+                        <input class="form-control" type="password" id="clave" th:field="*{claveNueva}"
+                               th:errorclass="is-invalid" maxlength="64" autocomplete="new-password">
+                        <span class="texto-error" th:if="${#fields.hasErrors('claveNueva')}"
+                              th:errors="*{claveNueva}"></span>
+                    </div>
+
+                    <div class="mb-4">
+                        <label class="form-label" for="claveConfirmacion">Confirmar clave nueva</label>
+                        <input class="form-control" type="password" id="claveConfirmacion" th:field="*{claveConfirmacion}"
+                               th:errorclass="is-invalid" maxlength="64" autocomplete="new-password">
+                        <span class="texto-error" th:if="${#fields.hasErrors('claveConfirmacion')}"
+                              th:errors="*{claveConfirmacion}"></span>
+                    </div>
+
+                    <button type="submit" class="btn btn-neon">
+                        <i class="bi bi-shield-check"></i> Actualizar clave
+                    </button>
+                    <span class="texto-gris ms-2" style="font-size: .78rem;">
+                        Al cambiarla se cierra la sesion automaticamente.
+                    </span>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/comunes :: pie}"></footer>
+<th:block th:replace="~{fragments/comunes :: scripts}"></th:block>
+
+</body>
+</html>

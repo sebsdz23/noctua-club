@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/comunes :: head('Panel')}"></head>
+<body>
+
+<header th:replace="~{fragments/comunes :: barra('panel')}"></header>
+
+<main class="contenido">
+
+    <div th:replace="~{fragments/comunes :: mensajes}"></div>
+
+    <div class="encabezado">
+        <div>
+            <span class="antetitulo">Panel &middot; <span th:text="${rol.etiqueta}">Rol</span></span>
+            <h1>Hola, <span th:text="${nombreUsuario}">usuario</span></h1>
+            <p>Este es el estado operativo del club en este momento.</p>
+        </div>
+        <div class="acciones">
+            <span class="insignia" th:classappend="${turnoAbierto != null} ? 'activa' : 'apagada'">
+                <span class="punto-estado"></span>
+                <span th:text="${turnoAbierto != null} ? 'Turno abierto' : 'Sin turno abierto'">Turno</span>
+            </span>
+            <a class="btn btn-contorno btn-sm" th:if="${rol.name() != 'BARTENDER'}" th:href="@{/eventos}">
+                <i class="bi bi-calendar-event"></i> Ver eventos
+            </a>
+        </div>
+    </div>
+
+    <!-- Indicadores del rol -->
+    <section class="franja-kpi" aria-label="Indicadores">
+        <div class="kpi" th:each="k : ${kpis}">
+            <span class="etiqueta" th:text="${k.etiqueta}">Indicador</span>
+            <span class="valor" th:text="${k.valor}">0</span>
+        </div>
+    </section>
+
+    <!-- Mosaico de modulos habilitados -->
+    <div class="d-flex align-items-center justify-content-between mb-3">
+        <h2 class="h5 m-0">Tus modulos</h2>
+        <span class="texto-gris" style="font-size: .8rem;">Accesos habilitados para tu rol</span>
+    </div>
+
+    <section class="mosaico mb-4">
+        <a class="tarjeta-mosaico" th:each="m : ${modulos}" th:href="@{${m.url}}">
+            <span class="icono-mosaico"><i th:class="'bi bi-' + ${m.icono}"></i></span>
+            <h2 th:text="${m.titulo}">Modulo</h2>
+            <p th:text="${m.descripcion}">Descripcion</p>
+            <span class="dato">
+                <span th:text="${m.dato}">Dato</span>
+                <i class="bi bi-arrow-up-right"></i>
+            </span>
+        </a>
+    </section>
+
+    <div class="row g-3">
+
+        <!-- Eventos proximos -->
+        <div class="col-lg-7" th:if="${rol.name() != 'BARTENDER'}">
+            <div class="panel-vidrio h-100">
+                <div class="d-flex align-items-center justify-content-between">
+                    <h2 class="m-0">Proximos eventos</h2>
+                    <a th:href="@{/eventos}" style="font-size: .8rem;">Ver todos <i class="bi bi-arrow-right"></i></a>
+                </div>
+
+                <div class="tabla-envoltura mt-3" th:if="${!#lists.isEmpty(eventosProximos)}">
+                    <table class="tabla-neon">
+                        <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Evento</th>
+                            <th>Horario</th>
+                            <th>Aforo</th>
+                            <th>Estado</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="e : ${eventosProximos}">
+                            <td th:text="${#temporals.format(e.fecha, 'dd/MM/yyyy')}">01/01/2026</td>
+                            <td>
+                                <a th:href="@{/eventos/{id}(id=${e.id})}" th:text="${e.nombre}">Evento</a>
+                            </td>
+                            <td th:text="${#temporals.format(e.horaInicio, 'HH:mm')} + ' - ' + ${#temporals.format(e.horaFin, 'HH:mm')}">22:00</td>
+                            <td th:text="${e.aforo}">100</td>
+                            <td>
+                                <span class="insignia"
+                                      th:classappend="${e.estado.name() == 'EN_CURSO'} ? 'activa' : (${e.estado.name() == 'CANCELADO'} ? 'apagada' : 'neutra')"
+                                      th:text="${e.estado.etiqueta}">Programado</span>
+                            </td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="vacio mt-3" th:if="${#lists.isEmpty(eventosProximos)}">
+                    <i class="bi bi-calendar-x"></i>
+                    No hay eventos programados por ahora.
+                </div>
+            </div>
+        </div>
+
+        <!-- Estado del alcance del proyecto -->
+        <div class="col-lg-5">
+            <div class="panel-vidrio h-100">
+                <h2>Estado del alcance</h2>
+                <p class="texto-gris" style="font-size: .82rem;">
+                    Los tres sprints del proyecto estan implementados: administracion, operacion y cierre.
+                </p>
+
+                <div class="vacio" th:if="${#lists.isEmpty(pendientes)}">
+                    <i class="bi bi-check2-circle"></i>
+                    Todos los modulos del alcance estan disponibles.
+                </div>
+
+                <div class="mosaico" th:if="${!#lists.isEmpty(pendientes)}">
+                    <div class="tarjeta-mosaico pendiente" th:each="p : ${pendientes}" style="grid-column: span 12; min-height: 96px; padding: 1rem;">
+                        <div class="d-flex align-items-center gap-2">
+                            <span class="icono-mosaico" style="width: 34px; height: 34px; font-size: 1rem;">
+                                <i class="bi bi-hourglass-split"></i>
+                            </span>
+                            <div>
+                                <h2 style="font-size: .95rem;" th:text="${p.titulo}">Modulo</h2>
+                                <span class="etiqueta-sprint" th:text="${p.detalle}">Sprint</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/comunes :: pie}"></footer>
+<th:block th:replace="~{fragments/comunes :: scripts}"></th:block>
+
+</body>
+</html>

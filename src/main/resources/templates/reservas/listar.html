@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/comunes :: head('Reservas')}"></head>
+<body>
+
+<header th:replace="~{fragments/comunes :: barra('reservas')}"></header>
+
+<main class="contenido">
+
+    <div th:replace="~{fragments/comunes :: mensajes}"></div>
+
+    <div class="encabezado">
+        <div>
+            <span class="antetitulo">Aforo</span>
+            <h1>Reservas</h1>
+            <p>Cada reserva vigente ocupa cupo del evento. Solo las canceladas liberan aforo.</p>
+        </div>
+        <div class="acciones" th:if="${gestiona}">
+            <a class="btn btn-neon" th:href="@{/reservas/nuevo}">
+                <i class="bi bi-journal-plus"></i> Nueva reserva
+            </a>
+        </div>
+    </div>
+
+    <form class="d-flex flex-wrap gap-2 mb-3 align-items-end" method="get" th:action="@{/reservas}">
+        <div>
+            <label class="form-label" for="eventoId">Filtrar por evento</label>
+            <select class="form-select" id="eventoId" name="eventoId" style="min-width: 320px;"
+                    onchange="this.form.submit()">
+                <option value="">Todos los eventos</option>
+                <option th:each="e : ${eventos}" th:value="${e.id}"
+                        th:selected="${eventoSeleccionado != null and eventoSeleccionado.id == e.id}"
+                        th:text="${e.nombre + ' — ' + #temporals.format(e.fecha, 'dd/MM/yyyy') + ' — ' + ocupacion[e.id] + ' cupos'}">
+                    Evento
+                </option>
+            </select>
+        </div>
+        <div>
+            <label class="form-label" for="q">Buscar reserva</label>
+            <input class="form-control" type="search" id="q" name="q" th:value="${busqueda}"
+                   placeholder="Codigo, cliente o documento" maxlength="60" style="min-width: 260px;">
+        </div>
+        <button class="btn btn-contorno" type="submit">
+            <i class="bi bi-search"></i> Buscar
+        </button>
+        <a class="btn btn-contorno" th:href="@{/reservas}"
+           th:if="${eventoSeleccionado != null or (busqueda != null and !busqueda.isBlank())}">Ver todas</a>
+        <span class="texto-gris ms-auto" style="font-size: .82rem;">
+            <i class="bi bi-hourglass-split"></i>
+            <span th:text="${pendientes}">0</span> reservas pendientes de confirmar
+        </span>
+    </form>
+
+    <div class="panel-vidrio mb-3" th:if="${eventoSeleccionado != null}">
+        <div class="d-flex flex-wrap gap-4 align-items-center">
+            <div>
+                <span class="texto-gris" style="font-size: .72rem; letter-spacing: .14em; text-transform: uppercase;">Evento</span>
+                <div style="font-weight: 650;" th:text="${eventoSeleccionado.nombre}">Evento</div>
+            </div>
+            <div>
+                <span class="texto-gris" style="font-size: .72rem; letter-spacing: .14em; text-transform: uppercase;">Aforo</span>
+                <div class="dato-grande" th:text="${eventoSeleccionado.aforo}">100</div>
+            </div>
+            <div>
+                <span class="texto-gris" style="font-size: .72rem; letter-spacing: .14em; text-transform: uppercase;">Cupos libres</span>
+                <div class="dato-grande texto-neon" th:text="${ocupacion[eventoSeleccionado.id]}">0</div>
+            </div>
+            <div class="ms-auto d-flex gap-2">
+                <a class="btn btn-contorno btn-sm" th:href="@{/taquilla(eventoId=${eventoSeleccionado.id})}"
+                   th:if="${session.usuarioSesion.rol.name() == 'PROPIETARIO' or session.usuarioSesion.rol.name() == 'TAQUILLA'}">
+                    <i class="bi bi-ticket-perforated"></i> Taquilla
+                </a>
+                <a class="btn btn-contorno btn-sm" th:href="@{/ingresos(eventoId=${eventoSeleccionado.id})}">
+                    <i class="bi bi-door-open"></i> Ingresos
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="tabla-envoltura" th:if="${!#lists.isEmpty(reservas)}">
+        <table class="tabla-neon">
+            <thead>
+            <tr>
+                <th>Codigo</th>
+                <th>Cliente</th>
+                <th>Evento</th>
+                <th>Personas</th>
+                <th>Estado</th>
+                <th>Registrada</th>
+                <th class="text-end">Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="r : ${reservas}">
+                <td>
+                    <a th:href="@{/reservas/{id}(id=${r.id})}" th:text="${r.codigo}">RES-00001</a>
+                </td>
+                <td>
+                    <span th:text="${r.cliente.nombreCompleto}">Cliente</span>
+                    <div class="texto-gris" style="font-size: .75rem;" th:text="${r.cliente.documento}">doc</div>
+                </td>
+                <td>
+                    <span th:text="${r.evento.nombre}">Evento</span>
+                    <div class="texto-gris" style="font-size: .75rem;"
+                         th:text="${#temporals.format(r.evento.fecha, 'dd/MM/yyyy')}">fecha</div>
+                </td>
+                <td th:text="${r.cantidadPersonas}">1</td>
+                <td>
+                    <span class="insignia"
+                          th:classappend="${r.estado.name() == 'CONFIRMADA'} ? 'exito'
+                                          : (${r.estado.name() == 'PENDIENTE'} ? 'neutra'
+                                          : (${r.estado.name() == 'INGRESADA'} ? 'activa' : 'apagada'))"
+                          th:text="${r.estado.etiqueta}">Pendiente</span>
+                </td>
+                <td th:text="${#temporals.format(r.fechaReserva, 'dd/MM/yyyy HH:mm')}">01/01/2026</td>
+                <td>
+                    <div class="d-flex justify-content-end gap-2">
+                        <a class="btn-icono" th:href="@{/reservas/{id}(id=${r.id})}" title="Ver detalle">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                        <form th:if="${gestiona and r.estado.name() == 'PENDIENTE'}"
+                              th:action="@{/reservas/{id}/confirmar(id=${r.id})}" method="post" class="m-0">
+                            <input type="hidden" name="_csrf" th:value="${session.tokenCsrf}">
+                            <button type="submit" class="btn-icono" title="Confirmar reserva">
+                                <i class="bi bi-check2-circle"></i>
+                            </button>
+                        </form>
+                        <form th:if="${gestiona and r.estado.name() != 'CANCELADA' and r.estado.name() != 'INGRESADA'}"
+                              th:action="@{/reservas/{id}/cancelar(id=${r.id})}" method="post" class="m-0">
+                            <input type="hidden" name="_csrf" th:value="${session.tokenCsrf}">
+                            <button type="button" class="btn-icono peligro" title="Cancelar reserva"
+                                    data-bs-toggle="modal" data-bs-target="#modalConfirmar"
+                                    th:data-accion="@{/reservas/{id}/cancelar(id=${r.id})}"
+                                    th:data-mensaje="'Cancelar la reserva ' + ${r.codigo} + ' de ' + ${r.cliente.nombreCompleto} + '? Se liberaran ' + ${r.cantidadPersonas} + ' cupos.'">
+                                <i class="bi bi-x-circle"></i>
+                            </button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="vacio" th:if="${#lists.isEmpty(reservas)}">
+        <i class="bi bi-journal-x"></i>
+        <span th:if="${busqueda != null and !busqueda.isBlank()}">
+            No hay reservas que coincidan con la busqueda.
+        </span>
+        <span th:if="${busqueda == null or busqueda.isBlank()}">
+            No hay reservas registradas para este filtro.
+        </span>
+        <div class="mt-3" th:if="${gestiona and (busqueda == null or busqueda.isBlank())}">
+            <a class="btn btn-neon btn-sm" th:href="@{/reservas/nuevo}">Crear la primera reserva</a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/comunes :: pie}"></footer>
+<div th:replace="~{fragments/comunes :: modalConfirmacion}"></div>
+<th:block th:replace="~{fragments/comunes :: scripts}"></th:block>
+
+</body>
+</html>

@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/comunes :: head('Usuarios')}"></head>
+<body>
+
+<header th:replace="~{fragments/comunes :: barra('usuarios')}"></header>
+
+<main class="contenido">
+
+    <div th:replace="~{fragments/comunes :: mensajes}"></div>
+
+    <div class="encabezado">
+        <div>
+            <span class="antetitulo">Administracion</span>
+            <h1>Usuarios del club</h1>
+            <p>Cuentas del personal y rol asignado. Un usuario siempre tiene uno de los cinco roles del sistema.</p>
+        </div>
+        <div class="acciones">
+            <a class="btn btn-neon" th:href="@{/usuarios/nuevo}">
+                <i class="bi bi-person-plus"></i> Nuevo usuario
+            </a>
+        </div>
+    </div>
+
+    <div class="tabla-envoltura" th:if="${!#lists.isEmpty(usuarios)}">
+        <table class="tabla-neon">
+            <thead>
+            <tr>
+                <th>Nombre</th>
+                <th>Usuario</th>
+                <th>Correo</th>
+                <th>Rol</th>
+                <th>Estado</th>
+                <th>Creado</th>
+                <th class="text-end">Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="u : ${usuarios}">
+                <td th:text="${u.nombre}">Nombre</td>
+                <td th:text="${u.usuario}">usuario</td>
+                <td th:text="${u.correo}">correo</td>
+                <td>
+                    <span class="insignia neutra" th:text="${u.rol.etiqueta}">Rol</span>
+                </td>
+                <td>
+                    <span class="insignia" th:classappend="${u.activo} ? 'exito' : 'apagada'">
+                        <span class="punto-estado"></span>
+                        <span th:text="${u.activo} ? 'Activo' : 'Inactivo'">Estado</span>
+                    </span>
+                </td>
+                <td th:text="${#temporals.format(u.creadoEn, 'dd/MM/yyyy')}">01/01/2026</td>
+                <td>
+                    <div class="d-flex justify-content-end gap-2">
+                        <a class="btn-icono" th:href="@{/usuarios/{id}/editar(id=${u.id})}" title="Editar">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+
+                        <form th:if="${u.activo}" th:action="@{/usuarios/{id}/estado(id=${u.id})}" method="post" class="m-0">
+                            <input type="hidden" name="_csrf" th:value="${session.tokenCsrf}">
+                            <button type="button" class="btn-icono peligro" title="Desactivar"
+                                    data-bs-toggle="modal" data-bs-target="#modalConfirmar"
+                                    th:data-accion="@{/usuarios/{id}/estado(id=${u.id})}"
+                                    th:data-mensaje="'Desactivar la cuenta de ' + ${u.nombre} + '? No podra ingresar al sistema hasta que la actives de nuevo.'">
+                                <i class="bi bi-person-dash"></i>
+                            </button>
+                        </form>
+
+                        <form th:if="${!u.activo}" th:action="@{/usuarios/{id}/estado(id=${u.id})}" method="post" class="m-0">
+                            <input type="hidden" name="_csrf" th:value="${session.tokenCsrf}">
+                            <button type="submit" class="btn-icono" title="Activar">
+                                <i class="bi bi-person-check"></i>
+                            </button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="vacio" th:if="${#lists.isEmpty(usuarios)}">
+        <i class="bi bi-people"></i>
+        Todavia no hay usuarios registrados.
+    </div>
+</main>
+
+<footer th:replace="~{fragments/comunes :: pie}"></footer>
+<div th:replace="~{fragments/comunes :: modalConfirmacion}"></div>
+<th:block th:replace="~{fragments/comunes :: scripts}"></th:block>
+
+</body>
+</html>

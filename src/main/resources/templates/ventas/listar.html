@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/comunes :: head('Ventas')}"></head>
+<body>
+
+<header th:replace="~{fragments/comunes :: barra('ventas')}"></header>
+
+<main class="contenido">
+
+    <div th:replace="~{fragments/comunes :: mensajes}"></div>
+
+    <div class="encabezado">
+        <div>
+            <span class="antetitulo">Inventario</span>
+            <h1>Ventas de productos</h1>
+            <p>Cada venta descuenta existencias y queda asociada al turno abierto.</p>
+        </div>
+        <div class="acciones">
+            <a class="btn btn-neon" th:if="${puedeVender}" th:href="@{/ventas/nueva}">
+                <i class="bi bi-plus-lg"></i> Nueva venta
+            </a>
+        </div>
+    </div>
+
+    <div class="aviso info" th:if="${puedeVender and turnoAbierto == null}">
+        <i class="bi bi-exclamation-circle"></i>
+        <span>No hay turno abierto: abre un turno antes de registrar ventas. </span>
+        <a th:href="@{/turnos}">Ir a turnos</a>
+    </div>
+
+    <div class="aviso info" th:if="${!propietario}">
+        <i class="bi bi-eye"></i>
+        <span>Solo ves tus ventas y las de los turnos que tuviste a cargo.</span>
+    </div>
+
+    <section class="franja-kpi">
+        <div class="kpi">
+            <span class="etiqueta">Ventas listadas</span>
+            <span class="valor" th:text="${#lists.size(ventas)}">0</span>
+        </div>
+        <div class="kpi">
+            <span class="etiqueta">Total listado</span>
+            <span class="valor" th:text="${'$ ' + #numbers.formatDecimal(totalListado, 1, 2)}">$ 0</span>
+        </div>
+        <div class="kpi">
+            <span class="etiqueta">Unidades del turno</span>
+            <span class="valor" th:text="${unidadesTurno}">0</span>
+        </div>
+        <div class="kpi">
+            <span class="etiqueta">Turno</span>
+            <span class="valor" th:text="${turnoAbierto != null} ? 'Abierto' : 'Cerrado'">Estado</span>
+        </div>
+    </section>
+
+    <div class="tabla-envoltura" th:if="${!#lists.isEmpty(ventas)}">
+        <table class="tabla-neon">
+            <thead>
+            <tr>
+                <th>Venta</th>
+                <th>Fecha</th>
+                <th>Turno</th>
+                <th>Vendedor</th>
+                <th>Total</th>
+                <th>Observacion</th>
+                <th class="text-end"></th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="v : ${ventas}">
+                <td>
+                    <a th:href="@{/ventas/{id}(id=${v.id})}" th:text="${v.codigo}">VTA-00001</a>
+                </td>
+                <td th:text="${#temporals.format(v.fechaHora, 'dd/MM/yyyy HH:mm')}">fecha</td>
+                <td th:text="${v.turno != null ? 'Turno #' + v.turno.id : 'Sin turno'}">Turno</td>
+                <td th:text="${v.usuario != null ? v.usuario.nombre : 'Sistema'}">Usuario</td>
+                <td th:text="${'$ ' + #numbers.formatDecimal(v.total, 1, 2)}">$ 0</td>
+                <td class="texto-gris" th:text="${v.observacion != null ? v.observacion : '-'}">-</td>
+                <td>
+                    <div class="d-flex justify-content-end">
+                        <a class="btn-icono" th:href="@{/ventas/{id}(id=${v.id})}" title="Ver detalle">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="vacio" th:if="${#lists.isEmpty(ventas)}">
+        <i class="bi bi-receipt"></i>
+        No hay ventas registradas para tu usuario.
+    </div>
+</main>
+
+<footer th:replace="~{fragments/comunes :: pie}"></footer>
+<th:block th:replace="~{fragments/comunes :: scripts}"></th:block>
+
+</body>
+</html>

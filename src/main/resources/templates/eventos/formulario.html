@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/comunes :: head('Evento')}"></head>
+<body>
+
+<header th:replace="~{fragments/comunes :: barra('eventos')}"></header>
+
+<main class="contenido" style="max-width: 900px;">
+
+    <div class="encabezado">
+        <div>
+            <span class="antetitulo">Programacion</span>
+            <h1 th:text="${edicion} ? 'Editar evento' : 'Nuevo evento'">Nuevo evento</h1>
+            <p>El aforo define cuantas personas pueden ocupar el evento entre reservas y entradas.</p>
+        </div>
+        <div class="acciones">
+            <a class="btn btn-contorno" th:href="@{/eventos}">
+                <i class="bi bi-arrow-left"></i> Volver
+            </a>
+        </div>
+    </div>
+
+    <div class="panel-vidrio">
+        <form th:action="${edicion} ? @{/eventos/{id}/editar(id=${formulario.id})} : @{/eventos/nuevo}"
+              th:object="${formulario}" method="post" novalidate>
+            <input type="hidden" name="_csrf" th:value="${session.tokenCsrf}">
+
+            <div class="row g-3">
+                <div class="col-md-8">
+                    <label class="form-label" for="nombre">Nombre del evento</label>
+                    <input class="form-control" type="text" id="nombre" th:field="*{nombre}"
+                           th:errorclass="is-invalid" maxlength="80" placeholder="Ej. Neon Nights">
+                    <span class="texto-error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label" for="precioEntrada">Precio de entrada</label>
+                    <input class="form-control" type="number" id="precioEntrada" th:field="*{precioEntrada}"
+                           th:errorclass="is-invalid" min="0" step="0.01">
+                    <span class="texto-error" th:if="${#fields.hasErrors('precioEntrada')}"
+                          th:errors="*{precioEntrada}"></span>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label" for="descripcion">Descripcion</label>
+                    <input class="form-control" type="text" id="descripcion" th:field="*{descripcion}"
+                           th:errorclass="is-invalid" maxlength="300" placeholder="Genero musical, DJ invitado, ambientacion...">
+                    <span class="texto-error" th:if="${#fields.hasErrors('descripcion')}"
+                          th:errors="*{descripcion}"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label" for="fecha">Fecha</label>
+                    <input class="form-control" type="date" id="fecha" th:field="*{fecha}" th:errorclass="is-invalid">
+                    <span class="texto-error" th:if="${#fields.hasErrors('fecha')}" th:errors="*{fecha}"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label" for="horaInicio">Hora de inicio</label>
+                    <input class="form-control" type="time" id="horaInicio" th:field="*{horaInicio}"
+                           th:errorclass="is-invalid">
+                    <span class="texto-error" th:if="${#fields.hasErrors('horaInicio')}"
+                          th:errors="*{horaInicio}"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label" for="horaFin">Hora de finalizacion</label>
+                    <input class="form-control" type="time" id="horaFin" th:field="*{horaFin}"
+                           th:errorclass="is-invalid">
+                    <span class="texto-error" th:if="${#fields.hasErrors('horaFin')}"
+                          th:errors="*{horaFin}"></span>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label" for="aforo">Aforo maximo</label>
+                    <input class="form-control" type="number" id="aforo" th:field="*{aforo}"
+                           th:errorclass="is-invalid" min="1" max="100000">
+                    <span class="texto-error" th:if="${#fields.hasErrors('aforo')}" th:errors="*{aforo}"></span>
+                </div>
+
+                <div class="col-md-4" th:if="${edicion}">
+                    <label class="form-label" for="estado">Estado</label>
+                    <select class="form-select" id="estado" th:field="*{estado}" th:errorclass="is-invalid">
+                        <option th:each="est : ${estados}" th:value="${est}" th:text="${est.etiqueta}">Estado</option>
+                    </select>
+                    <span class="texto-error" th:if="${#fields.hasErrors('estado')}" th:errors="*{estado}"></span>
+                </div>
+
+                <div class="col-md-4" th:unless="${edicion}">
+                    <label class="form-label">Estado inicial</label>
+                    <input class="form-control" type="text" value="Programado" readonly>
+                    <span class="texto-gris" style="font-size: .75rem;">Todo evento nuevo nace programado.</span>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-neon">
+                    <i class="bi bi-check2"></i>
+                    <span th:text="${edicion} ? 'Guardar cambios' : 'Crear evento'">Guardar</span>
+                </button>
+                <a class="btn btn-contorno" th:href="@{/eventos}">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/comunes :: pie}"></footer>
+<th:block th:replace="~{fragments/comunes :: scripts}"></th:block>
+
+</body>
+</html>

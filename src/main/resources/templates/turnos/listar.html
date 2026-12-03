@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/comunes :: head('Turnos')}"></head>
+<body>
+
+<header th:replace="~{fragments/comunes :: barra('turnos')}"></header>
+
+<main class="contenido">
+
+    <div th:replace="~{fragments/comunes :: mensajes}"></div>
+
+    <div class="encabezado">
+        <div>
+            <span class="antetitulo">Caja</span>
+            <h1>Turnos</h1>
+            <p>Sin turno abierto no se registran ventas, movimientos de inventario ni incidencias.</p>
+        </div>
+        <div class="acciones" th:if="${gestiona and turnoAbierto == null}">
+            <form th:action="@{/turnos/abrir}" method="post" class="m-0">
+                <input type="hidden" name="_csrf" th:value="${session.tokenCsrf}">
+                <button type="submit" class="btn btn-neon">
+                    <i class="bi bi-play-fill"></i> Abrir turno
+                </button>
+            </form>
+        </div>
+        <div class="acciones" th:if="${gestiona and turnoAbierto != null}">
+            <button type="button" class="btn btn-neon-contorno"
+                    data-bs-toggle="modal" data-bs-target="#modalConfirmar"
+                    th:data-accion="@{/turnos/{id}/cerrar(id=${turnoAbierto.id})}"
+                    th:data-mensaje="${'Cerrar el turno #' + turnoAbierto.id + '? Se calculara el recaudado y no se podra operar hasta abrir otro.'}">
+                <i class="bi bi-stop-fill"></i> Cerrar turno
+            </button>
+        </div>
+    </div>
+
+    <div class="aviso info" th:if="${turnoAbierto == null}">
+        <i class="bi bi-exclamation-circle"></i>
+        <span>No hay turno abierto. Las ventas, el inventario y las incidencias estan bloqueados.</span>
+    </div>
+
+    <div class="aviso info" th:if="${!gestiona}">
+        <i class="bi bi-eye"></i>
+        <span>Solo el propietario y el administrador de turno abren o cierran la caja.</span>
+    </div>
+
+    <div th:if="${turnoAbierto != null}">
+        <section class="franja-kpi">
+            <div class="kpi">
+                <span class="etiqueta">Turno</span>
+                <span class="valor texto-neon" th:text="${'#' + turnoAbierto.id}">#1</span>
+            </div>
+            <div class="kpi">
+                <span class="etiqueta">Abierto</span>
+                <span class="valor" style="font-size: 1.1rem;"
+                      th:text="${#temporals.format(turnoAbierto.fechaApertura, 'dd/MM HH:mm')}">fecha</span>
+            </div>
+            <div class="kpi">
+                <span class="etiqueta">Responsable</span>
+                <span class="valor" style="font-size: 1.05rem;"
+                      th:text="${turnoAbierto.responsable.nombre}">Usuario</span>
+            </div>
+            <div class="kpi">
+                <span class="etiqueta">Ventas</span>
+                <span class="valor" th:text="${ventasTurno}">0</span>
+            </div>
+            <div class="kpi">
+                <span class="etiqueta">Recaudado</span>
+                <span class="valor" style="font-size: 1.35rem;"
+                      th:text="${'$ ' + #numbers.formatDecimal(recaudadoTurno, 1, 2)}">$ 0</span>
+            </div>
+        </section>
+    </div>
+
+    <div class="panel-vidrio">
+        <h2 th:text="${gestiona} ? 'Historial de turnos' : 'Turno activo'">Historial de turnos</h2>
+
+        <div class="tabla-envoltura" th:if="${!#lists.isEmpty(turnos)}">
+            <table class="tabla-neon">
+                <thead>
+                <tr>
+                    <th>Turno</th>
+                    <th>Apertura</th>
+                    <th>Cierre</th>
+                    <th>Responsable</th>
+                    <th>Productos</th>
+                    <th>Entradas</th>
+                    <th>Recaudado</th>
+                    <th>Ingresos</th>
+                    <th>Incid.</th>
+                    <th>Estado</th>
+                    <th class="text-end"></th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="t : ${turnos}">
+                    <td th:text="${'#' + t.id}">#1</td>
+                    <td th:text="${#temporals.format(t.fechaApertura, 'dd/MM/yyyy HH:mm')}">fecha</td>
+                    <td th:text="${t.fechaCierre != null ? #temporals.format(t.fechaCierre, 'dd/MM/yyyy HH:mm') : '-'}">-</td>
+                    <td th:text="${t.responsable.nombre}">Usuario</td>
+                    <td th:text="${t.totalProductos != null ? '$ ' + #numbers.formatDecimal(t.totalProductos, 1, 2) : '-'}">-</td>
+                    <td th:text="${t.totalEntradas != null ? '$ ' + #numbers.formatDecimal(t.totalEntradas, 1, 2) : '-'}">-</td>
+                    <td th:text="${t.totalRecaudado != null ? '$ ' + #numbers.formatDecimal(t.totalRecaudado, 1, 2) : '-'}">-</td>
+                    <td th:text="${t.totalIngresos != null ? t.totalIngresos : '-'}">-</td>
+                    <td th:text="${t.totalIncidencias != null ? t.totalIncidencias : '-'}">-</td>
+                    <td>
+                        <span class="insignia" th:classappend="${t.estaAbierto()} ? 'exito' : 'apagada'"
+                              th:text="${t.estado.etiqueta}">Abierto</span>
+                    </td>
+                    <td>
+                        <div class="d-flex justify-content-end">
+                            <a class="btn-icono" th:if="${gestiona}" th:href="@{/turnos/{id}(id=${t.id})}"
+                               title="Ver cierre">
+                                <i class="bi bi-eye"></i>
+                            </a>
+                        </div>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="vacio" th:if="${#lists.isEmpty(turnos)}">
+            <i class="bi bi-clock-history"></i>
+            <span th:text="${gestiona} ? 'Todavia no se ha abierto ningun turno.' : 'No hay turno abierto en este momento.'">
+                Sin turnos.
+            </span>
+            <div class="mt-3" th:if="${gestiona}">
+                <form th:action="@{/turnos/abrir}" method="post" class="m-0">
+                    <input type="hidden" name="_csrf" th:value="${session.tokenCsrf}">
+                    <button type="submit" class="btn btn-neon btn-sm">Abrir el primer turno</button>
+                </form>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/comunes :: pie}"></footer>
+<div th:replace="~{fragments/comunes :: modalConfirmacion}"></div>
+<th:block th:replace="~{fragments/comunes :: scripts}"></th:block>
+
+</body>
+</html>

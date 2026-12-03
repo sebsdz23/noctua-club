@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/comunes :: head('Inventario')}"></head>
+<body>
+
+<header th:replace="~{fragments/comunes :: barra('inventario')}"></header>
+
+<main class="contenido">
+
+    <div th:replace="~{fragments/comunes :: mensajes}"></div>
+
+    <div class="encabezado">
+        <div>
+            <span class="antetitulo">Operacion</span>
+            <h1>Inventario</h1>
+            <p>Entradas, salidas y ajustes de existencias, siempre dentro de un turno abierto.</p>
+        </div>
+        <div class="acciones">
+            <a class="btn btn-contorno" th:href="@{/productos}">
+                <i class="bi bi-box"></i> Productos
+            </a>
+        </div>
+    </div>
+
+    <div class="aviso info" th:if="${turnoAbierto == null}">
+        <i class="bi bi-exclamation-circle"></i>
+        <span>No hay turno abierto: los movimientos de inventario estan bloqueados hasta que se abra uno.</span>
+    </div>
+
+    <section class="franja-kpi">
+        <div class="kpi">
+            <span class="etiqueta">Productos</span>
+            <span class="valor" th:text="${#lists.size(productos)}">0</span>
+        </div>
+        <div class="kpi">
+            <span class="etiqueta">Stock bajo</span>
+            <span class="valor texto-neon" th:text="${#lists.size(stockBajo)}">0</span>
+        </div>
+        <div class="kpi">
+            <span class="etiqueta">Movimientos</span>
+            <span class="valor" th:text="${totalMovimientos}">0</span>
+        </div>
+        <div class="kpi">
+            <span class="etiqueta">Turno</span>
+            <span class="valor" th:text="${turnoAbierto != null} ? 'Abierto' : 'Cerrado'">Estado</span>
+        </div>
+    </section>
+
+    <div class="row g-3">
+
+        <div class="col-lg-4">
+            <div class="panel-vidrio h-100">
+                <h2>Registrar movimiento</h2>
+
+                <div class="vacio" th:if="${!puedeMover}">
+                    <i class="bi bi-lock"></i>
+                    Solo el propietario y el bartender registran movimientos.
+                </div>
+
+                <form th:if="${puedeMover}" th:action="@{/inventario/movimiento}" method="post">
+                    <input type="hidden" name="_csrf" th:value="${session.tokenCsrf}">
+
+                    <div class="mb-3">
+                        <label class="form-label" for="productoId">Producto</label>
+                        <select class="form-select" id="productoId" name="productoId" required
+                                th:disabled="${turnoAbierto == null}">
+                            <option value="">Selecciona un producto</option>
+                            <option th:each="p : ${productos}" th:value="${p.id}"
+                                    th:disabled="${!p.activo}"
+                                    th:text="${p.nombre + ' (' + p.stock + ' en existencia)'}">Producto</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="tipo">Tipo de movimiento</label>
+                        <select class="form-select" id="tipo" name="tipo" required
+                                th:disabled="${turnoAbierto == null}">
+                            <option th:each="t : ${tipos}" th:value="${t}" th:text="${t.etiqueta}">Tipo</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="cantidad">Cantidad</label>
+                        <input class="form-control" type="number" id="cantidad" name="cantidad"
+                               min="1" max="100000" value="1" required th:disabled="${turnoAbierto == null}">
+                    </div>
+
+                    <div class="mb-3">
+                        <label class="form-label" for="motivo">Motivo</label>
+                        <input class="form-control" type="text" id="motivo" name="motivo"
+                               maxlength="150" placeholder="Compra, consumo, conteo fisico..."
+                               required th:disabled="${turnoAbierto == null}">
+                    </div>
+
+                    <p class="texto-gris" style="font-size: .76rem;">
+                        Una <strong>entrada</strong> suma existencias, una <strong>salida</strong> las resta y un
+                        <strong>ajuste</strong> fija la existencia en la cantidad indicada.
+                    </p>
+
+                    <button type="submit" class="btn btn-neon w-100" th:disabled="${turnoAbierto == null}">
+                        <i class="bi bi-arrow-left-right"></i> Registrar movimiento
+                    </button>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-8">
+            <div class="panel-vidrio h-100">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <h2 class="mb-0">Ultimos movimientos</h2>
+                    <form method="get" th:action="@{/inventario}" class="d-flex align-items-center gap-2">
+                        <select class="form-select form-select-sm" name="productoId" onchange="this.form.submit()"
+                                style="min-width: 220px;">
+                            <option value="">Todos los productos</option>
+                            <option th:each="p : ${productos}" th:value="${p.id}"
+                                    th:selected="${productoSeleccionado != null and productoSeleccionado.id == p.id}"
+                                    th:text="${p.nombre}">Producto</option>
+                        </select>
+                    </form>
+                </div>
+
+                <div class="tabla-envoltura mt-3" th:if="${!#lists.isEmpty(movimientos)}">
+                    <table class="tabla-neon">
+                        <thead>
+                        <tr>
+                            <th>Fecha</th>
+                            <th>Producto</th>
+                            <th>Tipo</th>
+                            <th>Cant.</th>
+                            <th>Resultante</th>
+                            <th>Motivo</th>
+                            <th>Usuario</th>
+                        </tr>
+                        </thead>
+                        <tbody>
+                        <tr th:each="m : ${movimientos}">
+                            <td th:text="${#temporals.format(m.fechaHora, 'dd/MM HH:mm')}">fecha</td>
+                            <td th:text="${m.producto.nombre}">Producto</td>
+                            <td>
+                                <span class="insignia"
+                                      th:classappend="${m.tipo.name() == 'ENTRADA'} ? 'exito'
+                                                      : (${m.tipo.name() == 'SALIDA'} ? 'activa' : 'neutra')"
+                                      th:text="${m.tipo.etiqueta}">Tipo</span>
+                            </td>
+                            <td th:text="${m.cantidad}">0</td>
+                            <td th:text="${m.stockResultante}">0</td>
+                            <td th:text="${m.motivo}">Motivo</td>
+                            <td th:text="${m.usuario != null ? m.usuario.nombre : 'Sistema'}">Usuario</td>
+                        </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="vacio mt-3" th:if="${#lists.isEmpty(movimientos)}">
+                    <i class="bi bi-arrow-left-right"></i>
+                    Todavia no hay movimientos registrados para este filtro.
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <section class="panel-vidrio mt-3">
+        <h2>Existencias</h2>
+        <div class="tabla-envoltura" th:if="${!#lists.isEmpty(productos)}">
+            <table class="tabla-neon">
+                <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th>Categoria</th>
+                    <th>Precio</th>
+                    <th>Existencia</th>
+                    <th>Minimo</th>
+                    <th>Estado</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="p : ${productos}">
+                    <td th:text="${p.nombre}">Producto</td>
+                    <td th:text="${p.categoria.etiqueta}">Categoria</td>
+                    <td th:text="${'$ ' + #numbers.formatDecimal(p.precio, 1, 2)}">$ 0</td>
+                    <td>
+                        <span class="insignia" th:classappend="${p.stockBajo} ? 'activa' : 'exito'"
+                              th:text="${p.stock}">0</span>
+                    </td>
+                    <td th:text="${p.stockMinimo}">0</td>
+                    <td>
+                        <span class="insignia" th:classappend="${p.activo} ? 'exito' : 'apagada'"
+                              th:text="${p.activo} ? 'Activo' : 'Inactivo'">Activo</span>
+                    </td>
+                </tr>
+                </tbody>
+            </table>
+        </div>
+        <div class="vacio" th:if="${#lists.isEmpty(productos)}">
+            <i class="bi bi-box"></i>
+            No hay productos registrados. El propietario debe crearlos en Productos.
+        </div>
+    </section>
+</main>
+
+<footer th:replace="~{fragments/comunes :: pie}"></footer>
+<th:block th:replace="~{fragments/comunes :: scripts}"></th:block>
+
+</body>
+</html>

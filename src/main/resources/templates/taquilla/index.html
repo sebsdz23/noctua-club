@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/comunes :: head('Taquilla')}"></head>
+<body>
+
+<header th:replace="~{fragments/comunes :: barra('taquilla')}"></header>
+
+<main class="contenido">
+
+    <div th:replace="~{fragments/comunes :: mensajes}"></div>
+
+    <div class="encabezado">
+        <div>
+            <span class="antetitulo">Operacion</span>
+            <h1>Taquilla</h1>
+            <p>Venta simulada de entradas y registro de cortesia. Cada emision descuenta aforo del evento.</p>
+        </div>
+        <div class="acciones">
+            <a class="btn btn-contorno" th:href="@{/ingresos}">
+                <i class="bi bi-door-open"></i> Control de ingreso
+            </a>
+        </div>
+    </div>
+
+    <div class="aviso info" th:if="${turnoAbierto == null}">
+        <i class="bi bi-exclamation-circle"></i>
+        <span>No hay turno abierto: la venta de entradas esta bloqueada hasta que se abra un turno.</span>
+    </div>
+
+    <form class="d-flex flex-wrap gap-2 mb-3 align-items-end" method="get" th:action="@{/taquilla}">
+        <div>
+            <label class="form-label" for="selectorEvento">Evento</label>
+            <select class="form-select" id="selectorEvento" name="eventoId" style="min-width: 360px;"
+                    onchange="this.form.submit()">
+                <option th:if="${#lists.isEmpty(eventos)}" value="">Sin eventos disponibles</option>
+                <option th:each="e : ${eventos}" th:value="${e.id}"
+                        th:selected="${eventoSeleccionado != null and eventoSeleccionado.id == e.id}"
+                        th:text="${e.nombre + ' — ' + #temporals.format(e.fecha, 'dd/MM/yyyy')}">Evento</option>
+            </select>
+        </div>
+        <span class="texto-gris ms-auto" style="font-size: .82rem;">
+            <i class="bi bi-ticket-perforated"></i>
+            <span th:text="${vigentes}">0</span> entradas vigentes en el sistema
+        </span>
+    </form>
+
+    <div class="vacio" th:if="${eventoSeleccionado == null}">
+        <i class="bi bi-calendar-x"></i>
+        No hay eventos programados o en curso. Crea un evento antes de vender entradas.
+    </div>
+
+    <div th:if="${eventoSeleccionado != null}">
+
+        <section class="franja-kpi">
+            <div class="kpi">
+                <span class="etiqueta">Aforo</span>
+                <span class="valor" th:text="${eventoSeleccionado.aforo}">100</span>
+            </div>
+            <div class="kpi">
+                <span class="etiqueta">Ocupado</span>
+                <span class="valor" th:text="${ocupado}">0</span>
+            </div>
+            <div class="kpi">
+                <span class="etiqueta">Cupos libres</span>
+                <span class="valor texto-neon" th:text="${disponible}">0</span>
+            </div>
+            <div class="kpi">
+                <span class="etiqueta">Recaudado</span>
+                <span class="valor" th:text="${'$ ' + #numbers.formatDecimal(recaudado, 1, 2)}">$ 0</span>
+            </div>
+        </section>
+
+        <div class="row g-3">
+            <div class="col-lg-4">
+                <div class="panel-vidrio h-100">
+                    <h2>Nueva venta</h2>
+
+                    <form th:action="@{/taquilla/vender}" method="post">
+                        <input type="hidden" name="_csrf" th:value="${session.tokenCsrf}">
+                        <input type="hidden" name="eventoId" th:value="${eventoSeleccionado.id}">
+
+                        <div class="mb-3">
+                            <label class="form-label" for="clienteId">Cliente (opcional)</label>
+                            <select class="form-select" id="clienteId" name="clienteId">
+                                <option value="">Venta sin cliente registrado</option>
+                                <option th:each="c : ${clientes}" th:value="${c.id}"
+                                        th:text="${c.nombreCompleto + ' — ' + c.documento}">Cliente</option>
+                            </select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="cantidad">Cantidad de entradas</label>
+                            <input class="form-control" type="number" id="cantidad" name="cantidad"
+                                   value="1" min="1" max="1000" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label" for="precio">Precio unitario</label>
+                            <input class="form-control" type="text" id="precio"
+                                   th:value="${'$ ' + #numbers.formatDecimal(eventoSeleccionado.precioEntrada, 1, 2)}"
+                                   readonly>
+                        </div>
+
+                        <div class="form-check form-switch mb-3">
+                            <input class="form-check-input" type="checkbox" id="cortesia" name="cortesia" value="true">
+                            <label class="form-check-label" for="cortesia"
+                                   style="letter-spacing: normal; text-transform: none;">
+                                Entrada de cortesia (sin cobro)
+                            </label>
+                        </div>
+
+                        <button type="submit" class="btn btn-neon w-100"
+                                th:disabled="${turnoAbierto == null or disponible <= 0}">
+                            <i class="bi bi-ticket-perforated"></i>
+                            <span th:text="${turnoAbierto == null ? 'Sin turno abierto'
+                                          : (disponible <= 0 ? 'Aforo agotado' : 'Emitir entradas')}">Emitir</span>
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+            <div class="col-lg-8">
+                <div class="panel-vidrio h-100">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <h2 class="mb-0">Entradas del evento</h2>
+                        <span class="texto-gris" style="font-size: .8rem;"
+                              th:text="${#lists.size(entradas)} + ' registros'">0 registros</span>
+                    </div>
+
+                    <div class="tabla-envoltura mt-3" th:if="${!#lists.isEmpty(entradas)}">
+                        <table class="tabla-neon">
+                            <thead>
+                            <tr>
+                                <th>Codigo</th>
+                                <th>Cliente</th>
+                                <th>Tipo</th>
+                                <th>Cant.</th>
+                                <th>Total</th>
+                                <th>Estado</th>
+                                <th>Emitida</th>
+                                <th class="text-end"></th>
+                            </tr>
+                            </thead>
+                            <tbody>
+                            <tr th:each="en : ${entradas}">
+                                <td th:text="${en.codigo}">ENT-00001</td>
+                                <td>
+                                    <span th:text="${en.cliente != null ? en.cliente.nombreCompleto : 'Sin registrar'}">Cliente</span>
+                                </td>
+                                <td th:text="${en.tipo.etiqueta}">Taquilla</td>
+                                <td th:text="${en.cantidad}">1</td>
+                                <td th:text="${'$ ' + #numbers.formatDecimal(en.total, 1, 2)}">$ 0</td>
+                                <td>
+                                    <span class="insignia"
+                                          th:classappend="${en.estado.name() == 'VIGENTE'} ? 'exito'
+                                                          : (${en.estado.name() == 'UTILIZADA'} ? 'activa' : 'apagada')"
+                                          th:text="${en.estado.etiqueta}">Vigente</span>
+                                </td>
+                                <td th:text="${#temporals.format(en.emitidaEn, 'dd/MM HH:mm')}">fecha</td>
+                                <td>
+                                    <div class="d-flex justify-content-end">
+                                        <form th:if="${en.estado.name() == 'VIGENTE'}"
+                                              th:action="@{/taquilla/entradas/{id}/anular(id=${en.id})}"
+                                              method="post" class="m-0">
+                                            <input type="hidden" name="_csrf" th:value="${session.tokenCsrf}">
+                                            <input type="hidden" name="eventoId" th:value="${eventoSeleccionado.id}">
+                                            <button type="button" class="btn-icono peligro" title="Anular entrada"
+                                                    data-bs-toggle="modal" data-bs-target="#modalConfirmar"
+                                                    th:data-accion="@{/taquilla/entradas/{id}/anular(id=${en.id})}"
+                                                    th:data-mensaje="'Anular la entrada ' + ${en.codigo} + '? Se devolveran ' + ${en.cantidad} + ' cupos al evento.'">
+                                                <i class="bi bi-x-circle"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="vacio mt-3" th:if="${#lists.isEmpty(entradas)}">
+                        <i class="bi bi-ticket"></i>
+                        Todavia no se han emitido entradas para este evento.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/comunes :: pie}"></footer>
+<div th:replace="~{fragments/comunes :: modalConfirmacion}"></div>
+<th:block th:replace="~{fragments/comunes :: scripts}"></th:block>
+
+</body>
+</html>

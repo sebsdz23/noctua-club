@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/comunes :: head('Venta')}"></head>
+<body>
+
+<header th:replace="~{fragments/comunes :: barra('ventas')}"></header>
+
+<main class="contenido" style="max-width: 900px;">
+
+    <div th:replace="~{fragments/comunes :: mensajes}"></div>
+
+    <div class="encabezado">
+        <div>
+            <span class="antetitulo">Venta de productos</span>
+            <h1 th:text="${venta.codigo}">VTA-00001</h1>
+            <p>Detalle de la venta y del descuento de existencias aplicado.</p>
+        </div>
+        <div class="acciones">
+            <a class="btn btn-contorno" th:href="@{/ventas}">
+                <i class="bi bi-arrow-left"></i> Volver
+            </a>
+        </div>
+    </div>
+
+    <section class="franja-kpi">
+        <div class="kpi">
+            <span class="etiqueta">Total</span>
+            <span class="valor" th:text="${'$ ' + #numbers.formatDecimal(venta.total, 1, 2)}">$ 0</span>
+        </div>
+        <div class="kpi">
+            <span class="etiqueta">Productos</span>
+            <span class="valor" th:text="${#lists.size(detalles)}">0</span>
+        </div>
+        <div class="kpi">
+            <span class="etiqueta">Unidades</span>
+            <span class="valor" th:text="${unidades}">0</span>
+        </div>
+    </section>
+
+    <div class="panel-vidrio">
+        <div class="row g-3 mb-3">
+            <div class="col-md-4">
+                <span class="texto-gris" style="font-size: .74rem; letter-spacing: .12em;">FECHA</span>
+                <div th:text="${#temporals.format(venta.fechaHora, 'dd/MM/yyyy HH:mm')}">fecha</div>
+            </div>
+            <div class="col-md-4">
+                <span class="texto-gris" style="font-size: .74rem; letter-spacing: .12em;">VENDEDOR</span>
+                <div th:text="${venta.usuario != null ? venta.usuario.nombre : 'Sistema'}">Usuario</div>
+            </div>
+            <div class="col-md-4">
+                <span class="texto-gris" style="font-size: .74rem; letter-spacing: .12em;">TURNO</span>
+                <div th:text="${venta.turno != null ? 'Turno #' + venta.turno.id : 'Sin turno'}">Turno</div>
+            </div>
+            <div class="col-12" th:if="${venta.observacion != null}">
+                <span class="texto-gris" style="font-size: .74rem; letter-spacing: .12em;">OBSERVACION</span>
+                <div th:text="${venta.observacion}">Observacion</div>
+            </div>
+        </div>
+
+        <div class="tabla-envoltura">
+            <table class="tabla-neon">
+                <thead>
+                <tr>
+                    <th>Producto</th>
+                    <th>Cantidad</th>
+                    <th>Precio unitario</th>
+                    <th class="text-end">Subtotal</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr th:each="d : ${detalles}">
+                    <td th:text="${d.producto.nombre}">Producto</td>
+                    <td th:text="${d.cantidad}">1</td>
+                    <td th:text="${'$ ' + #numbers.formatDecimal(d.precioUnitario, 1, 2)}">$ 0</td>
+                    <td class="text-end" th:text="${'$ ' + #numbers.formatDecimal(d.subtotal, 1, 2)}">$ 0</td>
+                </tr>
+                </tbody>
+                <tfoot>
+                <tr>
+                    <td colspan="3" class="text-end"><strong>Total</strong></td>
+                    <td class="text-end"><strong
+                            th:text="${'$ ' + #numbers.formatDecimal(venta.total, 1, 2)}">$ 0</strong></td>
+                </tr>
+                </tfoot>
+            </table>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/comunes :: pie}"></footer>
+<th:block th:replace="~{fragments/comunes :: scripts}"></th:block>
+
+</body>
+</html>

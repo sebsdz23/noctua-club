@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/comunes :: head('Ingreso')}"></head>
+<body>
+
+<main class="acceso">
+
+    <!-- Panel de identidad -->
+    <section class="acceso-arte">
+        <div>
+            <span class="antetitulo">Sistema de gestion</span>
+            <h1>
+                Noctua
+                <span>Club</span>
+            </h1>
+        </div>
+
+        <p class="lema">
+            Eventos, aforo, taquilla, inventario y turnos en una sola cabina de
+            control. Acceso reservado al personal autorizado.
+        </p>
+
+        <div class="pie-arte">
+            <span>Sprint 1</span>
+            <span>Acceso privado</span>
+            <span>Noctua &copy; 2026</span>
+        </div>
+    </section>
+
+    <!-- Formulario de ingreso -->
+    <section class="acceso-formulario">
+        <div class="acceso-caja">
+            <h2>Ingreso al sistema</h2>
+            <p class="subtitulo">Escribe tus credenciales para entrar al panel.</p>
+
+            <div th:replace="~{fragments/comunes :: mensajes}"></div>
+
+            <form th:action="@{/login}" method="post" novalidate>
+                <input type="hidden" name="_csrf" th:value="${session.tokenCsrf}">
+
+                <div class="mb-3">
+                    <label class="form-label" for="usuario">Usuario</label>
+                    <input class="form-control" type="text" id="usuario" name="usuario"
+                           th:value="${usuarioIngresado}" maxlength="40" autocomplete="username"
+                           placeholder="tu.usuario" required autofocus>
+                </div>
+
+                <div class="mb-4">
+                    <label class="form-label" for="claveLogin">Clave</label>
+                    <input class="form-control" type="password" id="claveLogin" name="clave"
+                           maxlength="64" autocomplete="current-password" placeholder="********" required>
+                </div>
+
+                <button type="submit" class="btn btn-neon w-100">
+                    <i class="bi bi-box-arrow-in-right"></i> Entrar
+                </button>
+            </form>
+
+            <div class="separador"></div>
+
+            <p class="texto-gris mb-2" style="font-size: .82rem;">
+                <i class="bi bi-shield-lock"></i>
+                Las claves se guardan cifradas con PBKDF2; nadie puede leerlas desde la base de datos.
+            </p>
+
+            <p class="mb-0" th:if="${sinUsuarios}">
+                <a th:href="@{/registro-inicial}">
+                    <i class="bi bi-person-plus"></i> Registrar al propietario del club
+                </a>
+            </p>
+        </div>
+    </section>
+</main>
+
+</body>
+</html>

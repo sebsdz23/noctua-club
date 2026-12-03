@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/comunes :: head('Usuario')}"></head>
+<body>
+
+<header th:replace="~{fragments/comunes :: barra('usuarios')}"></header>
+
+<main class="contenido" style="max-width: 820px;">
+
+    <div class="encabezado">
+        <div>
+            <span class="antetitulo">Administracion de usuarios</span>
+            <h1 th:text="${edicion} ? 'Editar usuario' : 'Nuevo usuario'">Nuevo usuario</h1>
+            <p>El rol define exactamente a que modulos accede la cuenta.</p>
+        </div>
+        <div class="acciones">
+            <a class="btn btn-contorno" th:href="@{/usuarios}">
+                <i class="bi bi-arrow-left"></i> Volver
+            </a>
+        </div>
+    </div>
+
+    <div class="panel-vidrio">
+        <form th:action="${edicion} ? @{/usuarios/{id}/editar(id=${formulario.id})} : @{/usuarios/nuevo}"
+              th:object="${formulario}" method="post" novalidate>
+            <input type="hidden" name="_csrf" th:value="${session.tokenCsrf}">
+
+            <div class="alerta-formulario" th:if="${#fields.hasGlobalErrors()}">
+                <div th:each="err : ${#fields.globalErrors()}" th:text="${err}">Error</div>
+            </div>
+
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="nombre">Nombre completo</label>
+                    <input class="form-control" type="text" id="nombre" th:field="*{nombre}"
+                           th:errorclass="is-invalid" maxlength="80">
+                    <span class="texto-error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="correo">Correo</label>
+                    <input class="form-control" type="email" id="correo" th:field="*{correo}"
+                           th:errorclass="is-invalid" maxlength="120">
+                    <span class="texto-error" th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="usuario">Usuario</label>
+                    <input class="form-control" type="text" id="usuario" th:field="*{usuario}"
+                           th:errorclass="is-invalid" maxlength="40" autocomplete="off">
+                    <span class="texto-error" th:if="${#fields.hasErrors('usuario')}" th:errors="*{usuario}"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="rol">Rol</label>
+                    <select class="form-select" id="rol" th:field="*{rol}" th:errorclass="is-invalid">
+                        <option value="">Selecciona un rol</option>
+                        <option th:each="r : ${roles}" th:value="${r.nombre}" th:text="${r.etiqueta}">Rol</option>
+                    </select>
+                    <span class="texto-error" th:if="${#fields.hasErrors('rol')}" th:errors="*{rol}"></span>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="clave">
+                        <span th:text="${edicion} ? 'Nueva clave (opcional)' : 'Clave'">Clave</span>
+                    </label>
+                    <input class="form-control" type="password" id="clave" th:field="*{clave}"
+                           th:errorclass="is-invalid" maxlength="64" autocomplete="new-password">
+                    <span class="texto-error" th:if="${#fields.hasErrors('clave')}" th:errors="*{clave}"></span>
+                    <span class="texto-gris" style="font-size: .75rem;">Minimo 8 caracteres, con letras y numeros.</span>
+                </div>
+
+                <div class="col-md-6">
+                    <label class="form-label" for="claveConfirmacion">Confirmar clave</label>
+                    <input class="form-control" type="password" id="claveConfirmacion" th:field="*{claveConfirmacion}"
+                           th:errorclass="is-invalid" maxlength="64" autocomplete="new-password">
+                    <span class="texto-error" th:if="${#fields.hasErrors('claveConfirmacion')}"
+                          th:errors="*{claveConfirmacion}"></span>
+                </div>
+
+                <div class="col-12">
+                    <div class="form-check form-switch mt-2">
+                        <input class="form-check-input" type="checkbox" id="activo" th:field="*{activo}">
+                        <label class="form-check-label" for="activo" style="letter-spacing: normal; text-transform: none;">
+                            Cuenta activa (puede iniciar sesion)
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex gap-2 mt-4">
+                <button type="submit" class="btn btn-neon">
+                    <i class="bi bi-check2"></i>
+                    <span th:text="${edicion} ? 'Guardar cambios' : 'Crear usuario'">Guardar</span>
+                </button>
+                <a class="btn btn-contorno" th:href="@{/usuarios}">Cancelar</a>
+            </div>
+        </form>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/comunes :: pie}"></footer>
+<th:block th:replace="~{fragments/comunes :: scripts}"></th:block>
+
+</body>
+</html>

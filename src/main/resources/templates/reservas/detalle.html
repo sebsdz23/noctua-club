@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/comunes :: head('Reserva')}"></head>
+<body>
+
+<header th:replace="~{fragments/comunes :: barra('reservas')}"></header>
+
+<main class="contenido" style="max-width: 900px;">
+
+    <div class="encabezado">
+        <div>
+            <span class="antetitulo">Reserva</span>
+            <h1 th:text="${reserva.codigo}">RES-00001</h1>
+            <p th:text="${reserva.cliente.nombreCompleto + ' — ' + reserva.cliente.documento}">Cliente</p>
+        </div>
+        <div class="acciones">
+            <a class="btn btn-contorno" th:href="@{/reservas}">
+                <i class="bi bi-arrow-left"></i> Volver
+            </a>
+            <form th:if="${gestiona and reserva.estado.name() == 'PENDIENTE'}"
+                  th:action="@{/reservas/{id}/confirmar(id=${reserva.id})}" method="post" class="m-0">
+                <input type="hidden" name="_csrf" th:value="${session.tokenCsrf}">
+                <button type="submit" class="btn btn-neon">
+                    <i class="bi bi-check2-circle"></i> Confirmar
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="row g-3">
+        <div class="col-md-5">
+            <div class="panel-vidrio h-100">
+                <h2>Estado</h2>
+                <span class="insignia"
+                      th:classappend="${reserva.estado.name() == 'CONFIRMADA'} ? 'exito'
+                                      : (${reserva.estado.name() == 'PENDIENTE'} ? 'neutra'
+                                      : (${reserva.estado.name() == 'INGRESADA'} ? 'activa' : 'apagada'))"
+                      th:text="${reserva.estado.etiqueta}">Pendiente</span>
+
+                <div class="separador"></div>
+
+                <div class="d-flex justify-content-between align-items-end">
+                    <div>
+                        <span class="texto-gris" style="font-size: .72rem; letter-spacing: .14em; text-transform: uppercase;">Personas</span>
+                        <div class="dato-grande" th:text="${reserva.cantidadPersonas}">1</div>
+                    </div>
+                    <div class="text-end">
+                        <span class="texto-gris" style="font-size: .72rem; letter-spacing: .14em; text-transform: uppercase;">Registrada</span>
+                        <div th:text="${#temporals.format(reserva.fechaReserva, 'dd/MM/yyyy HH:mm')}">fecha</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-7">
+            <div class="panel-vidrio h-100">
+                <h2>Evento</h2>
+                <ul class="lista-limpia">
+                    <li>
+                        <span class="texto-gris"><i class="bi bi-calendar-event"></i> Evento</span>
+                        <a th:href="@{/eventos/{id}(id=${reserva.evento.id})}" th:text="${reserva.evento.nombre}">Evento</a>
+                    </li>
+                    <li>
+                        <span class="texto-gris"><i class="bi bi-calendar3"></i> Fecha</span>
+                        <span th:text="${#temporals.format(reserva.evento.fecha, 'dd/MM/yyyy')}">fecha</span>
+                    </li>
+                    <li>
+                        <span class="texto-gris"><i class="bi bi-clock"></i> Horario</span>
+                        <span th:text="${#temporals.format(reserva.evento.horaInicio, 'HH:mm')} + ' - ' + ${#temporals.format(reserva.evento.horaFin, 'HH:mm')}">22:00</span>
+                    </li>
+                    <li>
+                        <span class="texto-gris"><i class="bi bi-person-badge"></i> Registrada por</span>
+                        <span th:text="${reserva.registradaPor != null ? reserva.registradaPor.nombre : 'Sistema'}">Usuario</span>
+                    </li>
+                    <li th:if="${reserva.observaciones != null and !reserva.observaciones.isBlank()}">
+                        <span class="texto-gris"><i class="bi bi-chat-left-text"></i> Observaciones</span>
+                        <span th:text="${reserva.observaciones}">obs</span>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div class="panel-vidrio mt-3" th:if="${gestiona and reserva.estado.name() != 'CANCELADA' and reserva.estado.name() != 'INGRESADA'}">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <h2 class="mb-1">Cancelar reserva</h2>
+                <p class="texto-gris mb-0" style="font-size: .85rem;">
+                    Al cancelar se liberan <span th:text="${reserva.cantidadPersonas}">1</span> cupos del evento.
+                </p>
+            </div>
+            <form th:action="@{/reservas/{id}/cancelar(id=${reserva.id})}" method="post" class="m-0">
+                <input type="hidden" name="_csrf" th:value="${session.tokenCsrf}">
+                <button type="button" class="btn btn-neon-contorno"
+                        data-bs-toggle="modal" data-bs-target="#modalConfirmar"
+                        th:data-accion="@{/reservas/{id}/cancelar(id=${reserva.id})}"
+                        th:data-mensaje="'Cancelar la reserva ' + ${reserva.codigo} + '? Se liberaran ' + ${reserva.cantidadPersonas} + ' cupos.'">
+                    <i class="bi bi-x-circle"></i> Cancelar reserva
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div class="panel-vidrio mt-3" th:if="${reserva.estado.name() == 'CONFIRMADA'}">
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2">
+            <div>
+                <h2 class="mb-1">Registrar ingreso</h2>
+                <p class="texto-gris mb-0" style="font-size: .85rem;">
+                    La reserva esta confirmada y puede verificarse en la puerta.
+                </p>
+            </div>
+            <a class="btn btn-neon" th:href="@{/ingresos(eventoId=${reserva.evento.id})}">
+                <i class="bi bi-door-open"></i> Ir a control de ingreso
+            </a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/comunes :: pie}"></footer>
+<div th:replace="~{fragments/comunes :: modalConfirmacion}"></div>
+<th:block th:replace="~{fragments/comunes :: scripts}"></th:block>
+
+</body>
+</html>

@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/comunes :: head('Eventos')}"></head>
+<body>
+
+<header th:replace="~{fragments/comunes :: barra('eventos')}"></header>
+
+<main class="contenido">
+
+    <div th:replace="~{fragments/comunes :: mensajes}"></div>
+
+    <div class="encabezado">
+        <div>
+            <span class="antetitulo">Programacion</span>
+            <h1>Eventos</h1>
+            <p>Calendario del club, aforo disponible y estado de cada noche.</p>
+        </div>
+        <div class="acciones" th:if="${gestiona}">
+            <a class="btn btn-neon" th:href="@{/eventos/nuevo}">
+                <i class="bi bi-plus-lg"></i> Nuevo evento
+            </a>
+        </div>
+    </div>
+
+    <div class="tabla-envoltura" th:if="${!#lists.isEmpty(eventos)}">
+        <table class="tabla-neon">
+            <thead>
+            <tr>
+                <th>Evento</th>
+                <th>Fecha</th>
+                <th>Horario</th>
+                <th style="min-width: 170px;">Aforo</th>
+                <th>Entrada</th>
+                <th>Estado</th>
+                <th class="text-end">Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="e : ${eventos}">
+                <td>
+                    <a th:href="@{/eventos/{id}(id=${e.id})}" th:text="${e.nombre}">Evento</a>
+                    <div class="texto-gris" style="font-size: .75rem;"
+                         th:text="${e.descripcion != null ? e.descripcion : ''}">Descripcion</div>
+                </td>
+                <td th:text="${#temporals.format(e.fecha, 'dd/MM/yyyy')}">01/01/2026</td>
+                <td th:text="${#temporals.format(e.horaInicio, 'HH:mm')} + ' - ' + ${#temporals.format(e.horaFin, 'HH:mm')}">22:00</td>
+                <td>
+                    <div class="d-flex justify-content-between" style="font-size: .78rem;">
+                        <span th:text="${ocupacion[e.id]} + ' / ' + ${e.aforo}">0 / 100</span>
+                        <span class="texto-gris" th:text="${e.aforo - ocupacion[e.id]} + ' libres'">100 libres</span>
+                    </div>
+                    <div class="medidor-aforo mt-1">
+                        <span th:style="'width:' + ${ocupacion[e.id] * 100 / e.aforo} + '%'"></span>
+                    </div>
+                </td>
+                <td th:text="${'$ ' + #numbers.formatDecimal(e.precioEntrada, 1, 2)}">$ 0</td>
+                <td>
+                    <span class="insignia"
+                          th:classappend="${e.estado.name() == 'EN_CURSO'} ? 'activa' : (${e.estado.name() == 'CANCELADO'} ? 'apagada' : 'neutra')"
+                          th:text="${e.estado.etiqueta}">Programado</span>
+                </td>
+                <td>
+                    <div class="d-flex justify-content-end gap-2">
+                        <a class="btn-icono" th:href="@{/eventos/{id}(id=${e.id})}" title="Ver detalle">
+                            <i class="bi bi-eye"></i>
+                        </a>
+                        <a class="btn-icono" th:if="${gestiona}" th:href="@{/eventos/{id}/editar(id=${e.id})}" title="Editar">
+                            <i class="bi bi-pencil"></i>
+                        </a>
+                        <button type="button" class="btn-icono peligro" th:if="${gestiona}" title="Eliminar"
+                                data-bs-toggle="modal" data-bs-target="#modalConfirmar"
+                                th:data-accion="@{/eventos/{id}/eliminar(id=${e.id})}"
+                                th:data-mensaje="'Eliminar el evento ' + ${e.nombre} + '? Solo es posible si no tiene reservas, entradas ni incidencias.'">
+                            <i class="bi bi-trash3"></i>
+                        </button>
+                    </div>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="vacio" th:if="${#lists.isEmpty(eventos)}">
+        <i class="bi bi-calendar-x"></i>
+        No hay eventos registrados todavia.
+        <div class="mt-3" th:if="${gestiona}">
+            <a class="btn btn-neon btn-sm" th:href="@{/eventos/nuevo}">Crear el primer evento</a>
+        </div>
+    </div>
+</main>
+
+<footer th:replace="~{fragments/comunes :: pie}"></footer>
+<div th:replace="~{fragments/comunes :: modalConfirmacion}"></div>
+<th:block th:replace="~{fragments/comunes :: scripts}"></th:block>
+
+</body>
+</html>

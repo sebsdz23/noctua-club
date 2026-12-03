@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head th:replace="~{fragments/comunes :: head('Ingresos')}"></head>
+<body>
+
+<header th:replace="~{fragments/comunes :: barra('ingresos')}"></header>
+
+<main class="contenido">
+
+    <div th:replace="~{fragments/comunes :: mensajes}"></div>
+
+    <div class="encabezado">
+        <div>
+            <span class="antetitulo">Puerta</span>
+            <h1>Control de ingreso</h1>
+            <p>Verifica el codigo impreso. Un mismo documento no puede registrar ingreso dos veces.</p>
+        </div>
+        <div class="acciones">
+            <span class="insignia neutra">
+                <i class="bi bi-door-open"></i>
+                <span th:text="${totalIngresos}">0</span> ingresos historicos
+            </span>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-3">
+        <div class="col-md-6">
+            <div class="panel-vidrio h-100">
+                <h2><i class="bi bi-journal-check"></i> Ingreso con reserva</h2>
+                <form th:action="@{/ingresos/reserva}" method="post" class="d-flex gap-2">
+                    <input type="hidden" name="_csrf" th:value="${session.tokenCsrf}">
+                    <input type="hidden" name="eventoId"
+                           th:value="${eventoSeleccionado != null ? eventoSeleccionado.id : ''}">
+                    <input class="form-control" type="text" name="codigo" placeholder="RES-00001"
+                           maxlength="20" required autocomplete="off" style="text-transform: uppercase;">
+                    <button class="btn btn-neon" type="submit">
+                        <i class="bi bi-check2-circle"></i> Verificar
+                    </button>
+                </form>
+                <p class="texto-gris mt-2 mb-0" style="font-size: .78rem;">
+                    Solo se admiten reservas confirmadas. Si esta pendiente, confirmala en Reservas.
+                </p>
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="panel-vidrio h-100">
+                <h2><i class="bi bi-ticket-perforated"></i> Ingreso con entrada</h2>
+                <form th:action="@{/ingresos/entrada}" method="post" class="d-flex gap-2">
+                    <input type="hidden" name="_csrf" th:value="${session.tokenCsrf}">
+                    <input type="hidden" name="eventoId"
+                           th:value="${eventoSeleccionado != null ? eventoSeleccionado.id : ''}">
+                    <input class="form-control" type="text" name="codigo" placeholder="ENT-00001"
+                           maxlength="20" required autocomplete="off" style="text-transform: uppercase;">
+                    <button class="btn btn-neon" type="submit">
+                        <i class="bi bi-check2-circle"></i> Verificar
+                    </button>
+                </form>
+                <p class="texto-gris mt-2 mb-0" style="font-size: .78rem;">
+                    Cada entrada vigente se marca como utilizada y no admite un segundo ingreso.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <form class="d-flex flex-wrap gap-2 mb-3 align-items-end" method="get" th:action="@{/ingresos}">
+        <div>
+            <label class="form-label" for="eventoId">Filtrar por evento</label>
+            <select class="form-select" id="eventoId" name="eventoId" style="min-width: 340px;"
+                    onchange="this.form.submit()">
+                <option value="">Todos los eventos</option>
+                <option th:each="e : ${eventos}" th:value="${e.id}"
+                        th:selected="${eventoSeleccionado != null and eventoSeleccionado.id == e.id}"
+                        th:text="${e.nombre + ' — ' + #temporals.format(e.fecha, 'dd/MM/yyyy')}">Evento</option>
+            </select>
+        </div>
+        <a class="btn btn-contorno" th:href="@{/ingresos}" th:if="${eventoSeleccionado != null}">Ver todos</a>
+        <span class="texto-gris ms-auto" style="font-size: .82rem;"
+              th:text="${#lists.size(ingresos)} + ' ingreso(s) en la lista'">0 ingresos</span>
+    </form>
+
+    <div class="tabla-envoltura" th:if="${!#lists.isEmpty(ingresos)}">
+        <table class="tabla-neon">
+            <thead>
+            <tr>
+                <th>Fecha y hora</th>
+                <th>Evento</th>
+                <th>Documento</th>
+                <th>Tipo</th>
+                <th>Personas</th>
+                <th>Registrado por</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="i : ${ingresos}">
+                <td th:text="${#temporals.format(i.fechaHora, 'dd/MM/yyyy HH:mm:ss')}">fecha</td>
+                <td th:text="${i.evento.nombre}">Evento</td>
+                <td>
+                    <span th:if="${i.reserva != null}">
+                        <a th:href="@{/reservas/{id}(id=${i.reserva.id})}" th:text="${i.reserva.codigo}">RES-00001</a>
+                        <div class="texto-gris" style="font-size: .75rem;"
+                             th:text="${i.reserva.cliente != null ? i.reserva.cliente.nombreCompleto : ''}">Cliente</div>
+                    </span>
+                    <span th:if="${i.entrada != null}">
+                        <span th:text="${i.entrada.codigo}">ENT-00001</span>
+                        <div class="texto-gris" style="font-size: .75rem;"
+                             th:text="${i.entrada.cliente != null ? i.entrada.cliente.nombreCompleto : 'Sin registrar'}">Cliente</div>
+                    </span>
+                </td>
+                <td>
+                    <span class="insignia neutra" th:text="${i.tipo.etiqueta}">Reserva</span>
+                </td>
+                <td th:text="${i.personas}">1</td>
+                <td th:text="${i.registradoPor != null ? i.registradoPor.nombre : 'Sistema'}">Usuario</td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+
+    <div class="vacio" th:if="${#lists.isEmpty(ingresos)}">
+        <i class="bi bi-door-closed"></i>
+        Todavia no hay ingresos registrados para este filtro.
+    </div>
+</main>
+
+<footer th:replace="~{fragments/comunes :: pie}"></footer>
+<th:block th:replace="~{fragments/comunes :: scripts}"></th:block>
+
+</body>
+</html>
